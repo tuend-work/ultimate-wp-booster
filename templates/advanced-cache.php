@@ -165,7 +165,8 @@ function uwb_advanced_cache_run() {
                                 uwb_advanced_cache_log( "UWB: Anti-DDoS matched. Invalid routing parameter ID '{$post_id_val}'. Serving static 404." );
                             }
                             
-                            $cache_file_404 = $wp_content_dir . '/cache/wp-rocket/' . $host . '/' . ( ( isset( $_SERVER['HTTPS'] ) && ( $_SERVER['HTTPS'] === 'on' || $_SERVER['HTTPS'] == 1 ) ) ? "404-https.html" : "404.html" );
+                            $anti_ddos_host = isset( $_SERVER['HTTP_HOST'] ) ? explode( ':', strtolower( $_SERVER['HTTP_HOST'] ) )[0] : '';
+                            $cache_file_404 = $wp_content_dir . '/cache/wp-rocket/' . $anti_ddos_host . '/' . ( ( isset( $_SERVER['HTTPS'] ) && ( $_SERVER['HTTPS'] === 'on' || $_SERVER['HTTPS'] == 1 ) ) ? "404-https.html" : "404.html" );
                             header( 'HTTP/1.1 404 Not Found' );
                             header( 'X-Ultimate-WP-Booster-Serving-Static: Yes (Anti-DDoS 404 Whitelist)' );
                             header( 'Content-Type: text/html; charset=UTF-8' );
