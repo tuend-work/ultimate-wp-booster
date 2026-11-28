@@ -81,12 +81,15 @@ class Admin {
 
         // Add Parent Menu if not registered yet
         if ( ! $parent_exists ) {
+            $dashboard_cb = function_exists( 'ultimate_wp_render_dashboard' )
+                ? 'ultimate_wp_render_dashboard'
+                : __NAMESPACE__ . '\\ultimate_wp_render_dashboard';
             add_menu_page(
                 'Ultimate WP Dashboard',
                 'Ultimate WP',
                 'manage_options',
                 'ultimate-wp',
-                'ultimate_wp_render_dashboard',
+                $dashboard_cb,
                 'dashicons-superhero',
                 2 // Fixed integer position to avoid float key mismatch
             );
@@ -1835,7 +1838,7 @@ class Admin {
  * Global function to render the unified Ultimate WP Ecosystem Dashboard page.
  * Wrapped in function_exists to prevent conflicts if multiple ecosystem plugins define it.
  */
-if ( ! function_exists( 'ultimate_wp_render_dashboard' ) ) {
+if ( ! function_exists( __NAMESPACE__ . '\\ultimate_wp_render_dashboard' ) ) {
     function ultimate_wp_render_dashboard() {
         global $_wp_admin_css_colors;
         $color_scheme = get_user_option( 'admin_color' );
