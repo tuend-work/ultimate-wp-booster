@@ -228,18 +228,26 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
             .uwb-form-group input[type="text"],
             .uwb-form-group input[type="number"],
+            .uwb-form-group input[type="password"],
+            .uwb-form-group input[type="url"],
+            .uwb-form-group select,
             .uwb-form-group textarea {
                 width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
                 border: 1px solid var(--uwb-border);
                 border-radius: 8px;
                 padding: 12px;
                 font-size: 14px;
+                line-height: 1.4;
+                height: auto;
                 color: var(--uwb-text);
                 background-color: var(--uwb-bg);
                 transition: border-color 0.2s ease, box-shadow 0.2s ease;
             }
 
             .uwb-form-group input:focus,
+            .uwb-form-group select:focus,
             .uwb-form-group textarea:focus {
                 border-color: var(--uwb-primary);
                 box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);

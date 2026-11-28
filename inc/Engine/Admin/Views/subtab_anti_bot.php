@@ -49,7 +49,7 @@ $bad_bots_on   = (int) Options::get( 'uwb_antibot_block_bad_bots', 1 );
 		?>
 		<div class="uwb-form-group">
 			<label for="uwb_antibot_captcha_mode">Verification Method (JS Challenge / Google reCAPTCHA)</label>
-			<select name="uwb_antibot_captcha_mode" id="uwb_antibot_captcha_mode" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:10px 12px;">
+			<select name="uwb_antibot_captcha_mode" id="uwb_antibot_captcha_mode">
 				<option value="none" <?php selected( $captcha_mode, 'none' ); ?>>Disabled — Built-in JS Challenge (No API key needed)</option>
 				<option value="v2" <?php selected( $captcha_mode, 'v2' ); ?>>Google reCAPTCHA v2 (Checkbox "I'm not a robot")</option>
 				<option value="v3" <?php selected( $captcha_mode, 'v3' ); ?>>Google reCAPTCHA v3 (Invisible Score-based)</option>
