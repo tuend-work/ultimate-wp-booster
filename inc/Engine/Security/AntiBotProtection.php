@@ -118,8 +118,14 @@ class AntiBotProtection {
 			return;
 		}
 
-		// 7. Determine if request targets heavy dynamic URLs, exceeds L7 burst rate limit, or is flagged for 404 flood
-		$is_suspicious = self::is_suspicious_dynamic_request( $uri, $query_str );
+		// 6.5 Protect wp-login.php: block direct POST brute-force without human cookie, challenge GET
+		$is_login_request = (int) Options::get( 'uwb_antibot_protect_login', 1 ) && stripos( $uri, 'wp-login.php' ) !== false;
+		if ( $is_login_request && strtoupper( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) === 'POST' ) {
+			self::send_block_response( 403, 'Access denied. Please load the login page in a browser with JavaScript enabled.' );
+		}
+
+		// 7. Determine if request targets heavy dynamic URLs, wp-login.php, exceeds L7 burst rate limit, or is flagged for 404 flood
+		$is_suspicious = $is_login_request || self::is_suspicious_dynamic_request( $uri, $query_str );
 		$rate_exceeded = (int) Options::get( 'uwb_antibot_rate_limit_enabled', 1 )
 			&& self::is_rate_limit_exceeded( $client_ip );
 		$flood_404     = (int) Options::get( 'uwb_antibot_404_enabled', 1 )
@@ -179,7 +185,11 @@ class AntiBotProtection {
 			return true;
 		}
 
-		if ( strtoupper( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) === 'POST' ) {
+		$uri = $_SERVER['REQUEST_URI'] ?? '';
+
+		// Allow POST requests except wp-login.php when login protection is enabled
+		$is_login_protected = (int) Options::get( 'uwb_antibot_protect_login', 1 ) && stripos( $uri, 'wp-login.php' ) !== false;
+		if ( strtoupper( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) === 'POST' && ! $is_login_protected ) {
 			return true;
 		}
 
@@ -190,8 +200,10 @@ class AntiBotProtection {
 			}
 		}
 
-		$uri = $_SERVER['REQUEST_URI'] ?? '';
-		$system_paths = array( 'wp-admin', 'wp-login.php', 'wp-cron.php', 'wp-json', 'wc-ajax', 'xmlrpc.php', 'admin-ajax.php', 'robots.txt', 'ads.txt', '.well-known/' );
+		$system_paths = array( 'wp-admin', 'wp-cron.php', 'wp-json', 'wc-ajax', 'xmlrpc.php', 'admin-ajax.php', 'robots.txt', 'ads.txt', '.well-known/' );
+		if ( ! $is_login_protected ) {
+			$system_paths[] = 'wp-login.php';
+		}
 		foreach ( $system_paths as $path ) {
 			if ( stripos( $uri, $path ) !== false ) {
 				return true;

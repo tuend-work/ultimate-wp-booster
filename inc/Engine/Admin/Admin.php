@@ -347,6 +347,7 @@ class Admin {
         register_setting( 'uwb_settings_group', 'uwb_antibot_rate_limit_max', 'intval' );
         register_setting( 'uwb_settings_group', 'uwb_antibot_404_enabled', 'intval' );
         register_setting( 'uwb_settings_group', 'uwb_antibot_404_max', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_protect_login', 'intval' );
         register_setting( 'uwb_settings_group', 'uwb_antibot_block_bad_bots', 'intval' );
         register_setting( 'uwb_settings_group', 'uwb_antibot_bad_bots_list', 'sanitize_textarea_field' );
         register_setting( 'uwb_settings_group', 'uwb_antibot_whitelist_ips', 'sanitize_textarea_field' );

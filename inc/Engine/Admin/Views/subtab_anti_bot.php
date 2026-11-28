@@ -35,6 +35,11 @@ use Ultimate_WP_Booster\Engine\Security\AntiBotProtection;
 						'Challenge Product/Archive Filters',
 						'Bảo vệ bộ lọc WooCommerce / YITH (<code>yith_wcan</code>, <code>filter_</code>, <code>pa_</code>, <code>min_price</code>...).'
 					);
+					$this->render_toggle_switch(
+						'uwb_antibot_protect_login',
+						'Protect wp-login.php (JS Challenge + Block Bot POST)',
+						'Yêu cầu JS Challenge khi vào <code>wp-login.php</code> và chặn ngay các request <code>POST</code> brute-force chưa qua xác minh.'
+					);
 					?>
 				</div>
 				<div>
