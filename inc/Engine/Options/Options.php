@@ -22,7 +22,6 @@ class Options {
 		'uwb_uro_dependency_map',
 		'uwb_uro_metadata',
 		'uwb_cdn_uploaded_assets',
-		'uwb_collected_params',
 		'uwb_preload_running',
 		'uwb_preload_last_run_time',
 		'uwb_preload_last_run_urls',

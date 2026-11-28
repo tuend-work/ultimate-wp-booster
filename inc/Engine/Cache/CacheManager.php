@@ -390,8 +390,6 @@ class CacheManager {
             'tuning_js_excludes'          => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_tuning_js_excludes', "jquery.js\njquery.min.js\njquery-migrate\nflatsomeVars\nwp-i18n\nwp-hooks\nwp-polyfill" ),
             'tuning_js_defer_excludes'    => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_tuning_js_defer_excludes', "jquery.js\njquery.min.js\njquery-migrate\nflatsomeVars\nwp-i18n\nwp-hooks\nwp-polyfill" ),
             'ignore_all_query_strings'    => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_ignore_all_query_strings', 1 ) ),
-            'auto_collect_params'         => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_auto_collect_params', 0 ) ),
-            'collected_params'            => get_option( 'uwb_collected_params', '' ),
             'debug_mode'                  => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_debug_mode', 0 ) ),
             'preconnect_domains'          => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preconnect_domains', '' ),
             'preload_fonts'               => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_fonts', '' ),

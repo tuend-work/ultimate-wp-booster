@@ -113,32 +113,15 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
                                         <div class="uwb-form-group">
                                             <label for="uwb_ignore_all_query_strings">Serve Cache for Strange Query Strings</label>
-                                            <select name="uwb_ignore_all_query_strings" id="uwb_ignore_all_query_strings" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:12px;">
-                                                <option value="1" <?php selected( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_ignore_all_query_strings', 1 ), 1 ); ?>>Enabled (Ignore unrecognized parameters and serve main cache)</option>
-                                                <option value="0" <?php selected( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_ignore_all_query_strings', 1 ), 0 ); ?>>Disabled (Bypass cache completely for unrecognized parameters)</option>
+                                            <?php $ignore_all_qs = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_ignore_all_query_strings', 1 ); ?>
+                                            <select name="uwb_ignore_all_query_strings" id="uwb_ignore_all_query_strings" style="width:100%; max-width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:10px 12px;">
+                                                <option value="1" <?php selected( $ignore_all_qs, 1 ); ?>>Enabled — Ignore &amp; serve main cache</option>
+                                                <option value="0" <?php selected( $ignore_all_qs, 0 ); ?>>Disabled — Bypass cache for unknown params</option>
                                             </select>
                                             <p class="description">When enabled, strange URL queries like <code>?c=123</code> or <code>?xyz=999</code> will serve the cached main page instead of hitting PHP/database. (Recommended)</p>
                                         </div>
 
-                                        <div class="uwb-form-group" style="margin-top: 16px;">
-                                            <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
-                                                <input type="checkbox" name="uwb_auto_collect_params" id="uwb_auto_collect_params" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_auto_collect_params', 0 ), 1 ); ?> />
-                                                Auto Collect GET Parameters.
-                                            </label>
-                                            <p class="description" style="margin-top: 4px;">
-                                                Auto Collect GET Parameters when the page is loaded successfully (HTTP Status 200).
-                                            </p>
-                                        </div>
-
-                                        <div class="uwb-form-group" id="uwb-collected-params-group" style="margin-top: 16px; <?php echo \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_auto_collect_params', 0 ) ? '' : 'display:none;'; ?>">
-                                            <label for="uwb_collected_params"><?php _e( 'List of collected parameters (Discovered GET Parameters)', 'ultimate-wp-booster' ); ?></label>
-                                            <textarea name="uwb_collected_params" id="uwb_collected_params" rows="5" placeholder="<?php echo esc_attr( __( 'Automatically collected parameters will appear here (one per line)...', 'ultimate-wp-booster' ) ); ?>"><?php echo esc_textarea( get_option( 'uwb_collected_params', '' ) ); ?></textarea>
-                                            <p class="description">
-                                                <?php _e( 'All URL parameters (GET parameters) found on the website (one per line). You can add, edit, or delete parameters here.', 'ultimate-wp-booster' ); ?>
-                                            </p>
-                                        </div>
-
-                                        <div class="uwb-form-group">
+                                        <div class="uwb-form-group" id="uwb-ignored-query-group" style="<?php echo $ignore_all_qs ? 'display:none;' : ''; ?>">
                                             <label for="uwb_ignored_query">Ignored Query Parameters</label>
                                             <textarea name="uwb_ignored_query" id="uwb_ignored_query" rows="5"><?php 
                                                 $ignored_query_val = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_ignored_query', "utm_source\nutm_medium\nutm_campaign\nfbclid\ngclid\nage-verified" );

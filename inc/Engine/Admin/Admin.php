@@ -300,8 +300,6 @@ class Admin {
         register_setting( 'uwb_settings_group', 'uwb_tuning_critical_css', 'sanitize_textarea_field' );
         register_setting( 'uwb_settings_group', 'uwb_auto_critical_css', 'intval' );
         register_setting( 'uwb_settings_group', 'uwb_ignore_all_query_strings', 'intval' );
-        register_setting( 'uwb_settings_group', 'uwb_auto_collect_params', 'intval' );
-        register_setting( 'uwb_settings_group', 'uwb_collected_params', 'sanitize_textarea_field' );
         register_setting( 'uwb_settings_group', 'uwb_cache_search', 'intval' );
 
         // Advanced / Tools Settings
@@ -847,9 +845,7 @@ class Admin {
                 'uwb_tuning_js_excludes',
                 'uwb_tuning_js_defer_excludes',
                 'uwb_tuning_critical_css',
-                'uwb_ignore_all_query_strings',
-                'uwb_auto_collect_params',
-                'uwb_collected_params'
+                'uwb_ignore_all_query_strings'
             );
 
             $export_data = array();
@@ -946,9 +942,7 @@ class Admin {
                         'uwb_tuning_js_excludes',
                         'uwb_tuning_js_defer_excludes',
                         'uwb_tuning_critical_css',
-                        'uwb_ignore_all_query_strings',
-                        'uwb_auto_collect_params',
-                        'uwb_collected_params'
+                        'uwb_ignore_all_query_strings'
                     );
 
                     $import_batch = array();

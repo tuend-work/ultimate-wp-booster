@@ -425,11 +425,11 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                     }
                 });
             }
-            $('#uwb_auto_collect_params').on('change', function() {
-                if ($(this).is(':checked')) {
-                    $('#uwb-collected-params-group').slideDown();
+            $('#uwb_ignore_all_query_strings').on('change', function() {
+                if ($(this).val() === '0') {
+                    $('#uwb-ignored-query-group').slideDown();
                 } else {
-                    $('#uwb-collected-params-group').slideUp();
+                    $('#uwb-ignored-query-group').slideUp();
                 }
             });
 
