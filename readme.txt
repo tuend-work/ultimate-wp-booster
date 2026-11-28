@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.34
+Stable tag: 5.4.35
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.35 =
+* Feat: Add 404 flood protection in `AntiBotProtection` — triggers JS Challenge when an unverified IP hits too many 404 URLs within 60 seconds (configurable `uwb_antibot_404_enabled` and `uwb_antibot_404_max`, default 10), blocking subsequent requests early at `plugins_loaded` priority 1.
 
 = 5.4.34 =
 * Perf: Replace `wp_options` transient rate limiter in `AntiBotProtection` with external Object Cache -> APCu -> lock-free 1-byte `FILE_APPEND` counters in `wp-content/cache/uwb-ratelimit/` (zero `flock()` contention and zero `wp_options` bloat).

@@ -70,6 +70,23 @@ use Ultimate_WP_Booster\Engine\Security\AntiBotProtection;
 				</div>
 			</div>
 
+			<div class="uwb-grid-2" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+				<div>
+					<?php
+					$this->render_toggle_switch(
+						'uwb_antibot_404_enabled',
+						'Challenge on Excessive 404s (404 Flood)',
+						'Kích hoạt JS Challenge nếu 1 IP truy cập quá nhiều link 404 (bot dò lỗ hổng / spam 404).'
+					);
+					?>
+				</div>
+				<div class="uwb-form-group" style="background:#fff; border:1px solid var(--uwb-border); border-radius:8px; padding:16px; margin-bottom:16px;">
+					<label for="uwb_antibot_404_max">Max 404 Requests per 60s (per IP)</label>
+					<input type="number" min="3" max="500" name="uwb_antibot_404_max" id="uwb_antibot_404_max" value="<?php echo esc_attr( Options::get( 'uwb_antibot_404_max', 10 ) ); ?>" />
+					<p class="description">Vượt ngưỡng này (mặc định <code>10</code> lần 404 / 60 giây), IP sẽ bị đẩy sang JS Challenge ở lần đó và các request tiếp theo.</p>
+				</div>
+			</div>
+
 			<?php
 			$this->render_toggle_switch(
 				'uwb_antibot_block_bad_bots',

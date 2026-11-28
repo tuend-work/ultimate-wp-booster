@@ -118,17 +118,53 @@ class AntiBotProtection {
 			return;
 		}
 
-		// 7. Determine if request targets heavy dynamic URLs or exceeds L7 burst rate limit
+		// 7. Determine if request targets heavy dynamic URLs, exceeds L7 burst rate limit, or is flagged for 404 flood
 		$is_suspicious = self::is_suspicious_dynamic_request( $uri, $query_str );
 		$rate_exceeded = (int) Options::get( 'uwb_antibot_rate_limit_enabled', 1 )
 			&& self::is_rate_limit_exceeded( $client_ip );
+		$flood_404     = (int) Options::get( 'uwb_antibot_404_enabled', 1 )
+			&& self::is_404_limit_exceeded( $client_ip, false );
 
-		if ( ! $is_suspicious && ! $rate_exceeded ) {
+		if ( ! $is_suspicious && ! $rate_exceeded && ! $flood_404 ) {
 			return;
 		}
 
 		// 8. Serve SEO-safe JS Challenge (HTTP 429 + noindex so bots never index challenge HTML)
 		self::serve_js_challenge( $client_ip, $user_agent );
+	}
+
+	/**
+	 * Track 404 responses on `template_redirect` (priority 1) and trigger JS Challenge
+	 * when an IP hits too many 404 URLs within 60 seconds.
+	 */
+	public static function handle_template_redirect(): void {
+		if ( ! function_exists( 'is_404' ) || ! is_404() ) {
+			return;
+		}
+
+		if ( ! (int) Options::get( 'uwb_antibot_enabled', 0 ) || ! (int) Options::get( 'uwb_antibot_404_enabled', 1 ) ) {
+			return;
+		}
+
+		if ( self::should_bypass_system_request() ) {
+			return;
+		}
+
+		$uri        = $_SERVER['REQUEST_URI'] ?? '';
+		$client_ip  = self::get_client_ip();
+		$user_agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+
+		if ( self::is_ip_whitelisted( $client_ip ) || self::is_path_excluded( $uri ) || self::is_internal_preloader( $user_agent ) ) {
+			return;
+		}
+
+		if ( self::is_verified_search_bot( $client_ip, $user_agent ) || self::has_valid_human_cookie( $client_ip, $user_agent ) ) {
+			return;
+		}
+
+		if ( self::is_404_limit_exceeded( $client_ip, true ) ) {
+			self::serve_js_challenge( $client_ip, $user_agent );
+		}
 	}
 
 	/**
@@ -464,11 +500,54 @@ class AntiBotProtection {
 	}
 
 	/**
+	 * Track or check 404 flood count per IP in a 60-second window (Object Cache -> APCu -> lock-free file).
+	 */
+	private static function is_404_limit_exceeded( string $ip, bool $increment ): bool {
+		if ( $ip === '' ) {
+			return false;
+		}
+
+		$max_404 = max( 3, (int) Options::get( 'uwb_antibot_404_max', 10 ) );
+		$window  = 60; // seconds
+		$bucket  = (int) floor( time() / $window );
+		$key     = 'uwb_404_' . md5( $ip . '_' . $bucket );
+
+		// 1. External Object Cache (Redis / Memcached)
+		if ( function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache() ) {
+			if ( ! $increment ) {
+				return (int) wp_cache_get( $key, 'uwb_rl' ) > $max_404;
+			}
+			if ( wp_cache_add( $key, 1, 'uwb_rl', $window + 5 ) ) {
+				return false;
+			}
+			return (int) wp_cache_incr( $key, 1, 'uwb_rl' ) > $max_404;
+		}
+
+		// 2. APCu
+		if ( function_exists( 'apcu_inc' ) && function_exists( 'apcu_add' ) ) {
+			if ( ! $increment ) {
+				$val = apcu_fetch( $key );
+				return $val !== false && (int) $val > $max_404;
+			}
+			if ( apcu_add( $key, 1, $window + 5 ) ) {
+				return false;
+			}
+			return (int) apcu_inc( $key ) > $max_404;
+		}
+
+		// 3. Lock-free file counter
+		return self::file_rate_limit_exceeded( '404_' . md5( $ip ), $bucket, $max_404, $increment );
+	}
+
+	/**
 	 * Lock-free atomic 1-byte append counter (no flock() contention).
 	 */
-	private static function file_rate_limit_exceeded( string $ip_hash, int $bucket, int $max_req ): bool {
+	private static function file_rate_limit_exceeded( string $ip_hash, int $bucket, int $max_req, bool $increment = true ): bool {
 		$dir = ( defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR : ABSPATH . 'wp-content' ) . '/cache/uwb-ratelimit';
 		if ( ! is_dir( $dir ) ) {
+			if ( ! $increment ) {
+				return false;
+			}
 			if ( ! @mkdir( $dir, 0755, true ) && ! is_dir( $dir ) ) {
 				return false;
 			}
@@ -477,11 +556,15 @@ class AntiBotProtection {
 
 		$file = $dir . '/' . $ip_hash . '_' . $bucket;
 
-		// Short-circuit if this IP already exceeded the limit in the current 10s bucket
+		// Short-circuit if this IP already exceeded the limit in the current bucket
 		clearstatcache( true, $file );
 		$current = @filesize( $file );
-		if ( $current !== false && $current >= $max_req ) {
+		if ( $current !== false && $current > $max_req ) {
 			return true;
+		}
+
+		if ( ! $increment ) {
+			return false;
 		}
 
 		// Atomic O_APPEND without LOCK_EX avoids flock() blocking/deadlocks under DDoS concurrency
