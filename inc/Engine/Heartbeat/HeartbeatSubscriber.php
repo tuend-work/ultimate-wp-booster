@@ -14,7 +14,7 @@ class HeartbeatSubscriber implements Subscriber_Interface {
     }
 
     public function heartbeat_control() {
-        $mode = get_option( 'uwb_heartbeat_control', 'default' );
+        $mode = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_heartbeat_control', 'default' );
         if ( $mode === 'default' ) {
             return;
         }
@@ -34,7 +34,7 @@ class HeartbeatSubscriber implements Subscriber_Interface {
         }
 
         if ( $mode === 'reduce' ) {
-            $interval = max( 15, intval( get_option( 'uwb_heartbeat_interval', 60 ) ) );
+            $interval = max( 15, intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_heartbeat_interval', 60 ) ) );
             add_filter( 'heartbeat_settings', function( $settings ) use ( $interval ) {
                 $settings['interval'] = $interval;
                 return $settings;

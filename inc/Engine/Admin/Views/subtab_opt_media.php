@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                         <?php
                                         $this->render_toggle_switch( 'uwb_media_opt_enabled', 'Enable Automatic Image Optimization & Conversion', 'Tự động nén chất lượng ảnh và convert định dạng khi upload hoặc gọi ảnh trong Thư viện Media.' );
                                         $this->render_toggle_switch( 'uwb_media_opt_backup_bak', 'Backup ảnh gốc thành đuôi .bak?', 'Tự động tạo bản sao lưu file ảnh gốc dạng filename.jpg.bak trước khi nén hoặc convert.' );
-                                        $is_opt_active = (bool) get_option( 'uwb_media_opt_enabled', 0 );
+                                        $is_opt_active = (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_enabled', 0 );
                                         ?>
 
                                         <!-- Event Actions for Image Optimization -->
@@ -38,22 +38,22 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                                 <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap; flex:1;">
                                                     <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer; color:#334155;">
                                                         <input type="hidden" name="uwb_img_opt_event_upload" value="0" />
-                                                        <input type="checkbox" name="uwb_img_opt_event_upload" value="1" <?php checked( get_option( 'uwb_img_opt_event_upload', 1 ), 1 ); ?> />
+                                                        <input type="checkbox" name="uwb_img_opt_event_upload" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_upload', 1 ), 1 ); ?> />
                                                         upload
                                                     </label>
                                                     <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer; color:#334155;">
                                                         <input type="hidden" name="uwb_img_opt_event_edit" value="0" />
-                                                        <input type="checkbox" name="uwb_img_opt_event_edit" value="1" <?php checked( get_option( 'uwb_img_opt_event_edit', 0 ), 1 ); ?> />
+                                                        <input type="checkbox" name="uwb_img_opt_event_edit" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_edit', 0 ), 1 ); ?> />
                                                         edit
                                                     </label>
                                                     <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer; color:#334155;">
                                                         <input type="hidden" name="uwb_img_opt_event_get_url" value="0" />
-                                                        <input type="checkbox" name="uwb_img_opt_event_get_url" value="1" <?php checked( get_option( 'uwb_img_opt_event_get_url', 0 ), 1 ); ?> />
+                                                        <input type="checkbox" name="uwb_img_opt_event_get_url" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_get_url', 0 ), 1 ); ?> />
                                                         get_url
                                                     </label>
                                                     <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer; color:#334155;" title="Tự động nén và tối ưu các hình ảnh xuất hiện trong màn hình đầu tiên (Above The Fold)">
                                                         <input type="hidden" name="uwb_img_opt_event_viewport" value="0" />
-                                                        <input type="checkbox" name="uwb_img_opt_event_viewport" value="1" <?php checked( get_option( 'uwb_img_opt_event_viewport', 0 ), 1 ); ?> />
+                                                        <input type="checkbox" name="uwb_img_opt_event_viewport" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_viewport', 0 ), 1 ); ?> />
                                                         viewport
                                                     </label>
                                                 </div>
@@ -67,7 +67,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                                     Mức độ nén chất lượng (%) (Compression Quality)
                                                 </label>
                                                 <div style="display:flex; align-items:center; gap:10px;">
-                                                    <input type="number" min="1" max="100" name="uwb_media_opt_quality" id="uwb_media_opt_quality" value="<?php echo esc_attr( get_option( 'uwb_media_opt_quality', 80 ) ); ?>" style="width:100px; padding:8px 12px; border:1px solid var(--uwb-border); border-radius:6px; font-size:13.5px; font-weight:700; text-align:center;" />
+                                                    <input type="number" min="1" max="100" name="uwb_media_opt_quality" id="uwb_media_opt_quality" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_quality', 80 ) ); ?>" style="width:100px; padding:8px 12px; border:1px solid var(--uwb-border); border-radius:6px; font-size:13.5px; font-weight:700; text-align:center;" />
                                                     <span style="font-size:12.5px; color:var(--uwb-text-muted);">(Mặc định 80%. Mức 75% - 85% cho tỷ lệ nén dung lượng tối ưu nhất)</span>
                                                 </div>
                                             </div>
@@ -78,7 +78,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                                     Chuyển đổi định dạng (Convert Format)
                                                 </label>
                                                 <?php
-                                                $opt_format = get_option( 'uwb_media_opt_format', 'original' );
+                                                $opt_format = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_format', 'original' );
                                                 $webp_ok = \Ultimate_WP_Booster\Engine\Optimization\Media\ImageOptimizer::is_webp_supported();
                                                 $avif_ok = \Ultimate_WP_Booster\Engine\Optimization\Media\ImageOptimizer::is_avif_supported();
                                                 ?>
@@ -97,7 +97,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                                 <div style="display:flex; flex-direction:column; gap:12px; background:#f8fafc; border:1px solid var(--uwb-border); border-radius:8px; padding:14px 16px;">
                                                     <label style="display:inline-flex; align-items:flex-start; gap:10px; cursor:pointer;">
                                                         <input type="hidden" name="uwb_media_opt_mode_sidecar" value="0" />
-                                                        <input type="checkbox" name="uwb_media_opt_mode_sidecar" value="1" <?php checked( get_option( 'uwb_media_opt_mode_sidecar', 1 ), 1 ); ?> style="margin-top:2px;" />
+                                                        <input type="checkbox" name="uwb_media_opt_mode_sidecar" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_mode_sidecar', 1 ), 1 ); ?> style="margin-top:2px;" />
                                                         <div>
                                                             <strong style="font-size:13px; color:var(--uwb-text); display:block;">Create Sidecar File (Default)</strong>
                                                             <span style="font-size:12px; color:var(--uwb-text-muted);">Tạo file WebP/AVIF mới song song (ví dụ: <code>image.webp</code> hoặc <code>image.jpg.webp</code>)</span>
@@ -106,7 +106,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
                                                     <label style="display:inline-flex; align-items:flex-start; gap:10px; cursor:pointer;">
                                                         <input type="hidden" name="uwb_media_opt_mode_overwrite" value="0" />
-                                                        <input type="checkbox" name="uwb_media_opt_mode_overwrite" value="1" <?php checked( get_option( 'uwb_media_opt_mode_overwrite', 0 ), 1 ); ?> style="margin-top:2px;" />
+                                                        <input type="checkbox" name="uwb_media_opt_mode_overwrite" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_mode_overwrite', 0 ), 1 ); ?> style="margin-top:2px;" />
                                                         <div>
                                                             <strong style="font-size:13px; color:var(--uwb-text); display:block;">Overwrite File Content In-Place</strong>
                                                             <span style="font-size:12px; color:var(--uwb-text-muted);">Ghi đè dữ liệu nhị phân (binary data) WebP/AVIF trực tiếp lên file gốc giữ nguyên đuôi mở rộng cũ</span>
@@ -115,7 +115,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
                                                     <label style="display:inline-flex; align-items:flex-start; gap:10px; cursor:pointer;">
                                                         <input type="hidden" name="uwb_media_opt_mode_replace_ext" value="0" />
-                                                        <input type="checkbox" name="uwb_media_opt_mode_replace_ext" value="1" <?php checked( get_option( 'uwb_media_opt_mode_replace_ext', 0 ), 1 ); ?> style="margin-top:2px;" />
+                                                        <input type="checkbox" name="uwb_media_opt_mode_replace_ext" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_mode_replace_ext', 0 ), 1 ); ?> style="margin-top:2px;" />
                                                         <div>
                                                             <strong style="font-size:13px; color:var(--uwb-text); display:block;">Replace &amp; Change File Extension</strong>
                                                             <span style="font-size:12px; color:var(--uwb-text-muted);">Chuyển đổi định dạng và đổi trực tiếp đuôi file thành <code>.webp</code> / <code>.avif</code>, cập nhật database WordPress</span>

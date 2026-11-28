@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                 <?php
                                 $this->render_toggle_switch( 'uwb_html_minify', 'HTML Minify', 'Minify HTML source code.' );
 
-                                $is_lazy_elem_on = (bool) get_option( 'uwb_html_lazy_load_elements_enabled', 0 );
+                                $is_lazy_elem_on = (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_html_lazy_load_elements_enabled', 0 );
                                 $this->render_toggle_switch( 'uwb_html_lazy_load_elements_enabled', 'Lazy Load Elements', 'Lazy load heavy HTML elements (e.g. <code>#comments</code>, <code>.footer-widgets</code>, <code>#related-products</code>) using <code>IntersectionObserver</code> to reduce initial DOM size and improve FCP, TBT, and LCP.' );
                                 ?>
 

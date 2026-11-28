@@ -3,6 +3,8 @@ namespace Ultimate_WP_Booster\Engine\Activation;
 
 defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
+use Ultimate_WP_Booster\Engine\Options\Options;
+
 class Activation {
 
     public static function activate_plugin() {
@@ -45,17 +47,14 @@ class Activation {
         $wpdb->query( "ALTER TABLE $table_name MODIFY COLUMN priority int(11) NOT NULL DEFAULT 0;" );
 
         // 2. Set default options
-        if ( get_option( 'uwb_cache_lifespan' ) === false ) {
-            update_option( 'uwb_cache_lifespan', 0 );
+        if ( Options::get( 'uwb_cache_lifespan' ) === false ) {
+            Options::set( 'uwb_cache_lifespan', 0 );
         }
 
-        if ( get_option( 'uwb_preload_enabled' ) === false ) {
-            update_option( 'uwb_preload_enabled', 0 );
-        }
+        Options::migrate_from_legacy();
 
-        // Module enable flags — mặc định TẮT khi cài lần đầu.
-        // Dùng get_option() === false để không ghi đè khi re-activate / update plugin.
-        $module_defaults = array(
+        $defaults = array(
+            'uwb_preload_enabled'             => 0,
             'uwb_module_cache_enabled'        => 0,  // Page Cache & Browser Cache
             'uwb_module_preload_enabled'      => 0,  // Sitemap Preloader
             'uwb_module_optimizer_enabled'    => 0,  // JS/CSS/HTML Optimizer
@@ -68,59 +67,28 @@ class Activation {
             'uwb_module_js_enabled'           => 0,  // JS Optimizer Subtab
             'uwb_module_font_enabled'         => 0,  // Font Optimizer Subtab
             'uwb_module_database_enabled'     => 0,  // Database Optimizer Subtab
+            'uwb_preload_batch_size'          => 5,
+            'uwb_preload_sitemap'             => "/important-sitemap.xml\n/wp-sitemap.xml",
+            'uwb_cache_logged_in'             => 0,
+            'uwb_browser_cache_enabled'       => 1,
+            'uwb_browser_cache_lifespan'      => 10,
+            'uwb_ignored_query'               => "utm_source\nutm_medium\nutm_campaign\nfbclid\ngclid\nage-verified",
+            'uwb_cache_xml_sitemaps_lifespan' => 10,
+            'uwb_cache_php'                   => 0,
+            'uwb_cache_php_lifespan'          => 10,
+            'uwb_delay_js_exclusions'         => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill\nnoscript\nuwb-lazy",
+            'uwb_tuning_js_excludes'          => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill",
+            'uwb_tuning_js_defer_excludes'    => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill",
         );
-        foreach ( $module_defaults as $key => $default_val ) {
-            if ( get_option( $key ) === false ) {
-                update_option( $key, $default_val, false );
+
+        $to_set = array();
+        foreach ( $defaults as $key => $default_val ) {
+            if ( Options::get( $key, null ) === null ) {
+                $to_set[ $key ] = $default_val;
             }
         }
-
-        if ( get_option( 'uwb_preload_batch_size' ) === false ) {
-            update_option( 'uwb_preload_batch_size', 5 );
-        }
-
-        if ( get_option( 'uwb_preload_sitemap' ) === false ) {
-            update_option( 'uwb_preload_sitemap', "/important-sitemap.xml\n/wp-sitemap.xml" );
-        }
-
-        if ( get_option( 'uwb_cache_logged_in' ) === false ) {
-            update_option( 'uwb_cache_logged_in', 0 );
-        }
-
-        if ( get_option( 'uwb_browser_cache_enabled' ) === false ) {
-            update_option( 'uwb_browser_cache_enabled', 1 );
-        }
-
-        if ( get_option( 'uwb_browser_cache_lifespan' ) === false ) {
-            update_option( 'uwb_browser_cache_lifespan', 10 );
-        }
-
-        if ( get_option( 'uwb_ignored_query' ) === false ) {
-            update_option( 'uwb_ignored_query', "utm_source\nutm_medium\nutm_campaign\nfbclid\ngclid\nage-verified" );
-        }
-
-        if ( get_option( 'uwb_cache_xml_sitemaps_lifespan' ) === false ) {
-            update_option( 'uwb_cache_xml_sitemaps_lifespan', 10 );
-        }
-
-        if ( get_option( 'uwb_cache_php' ) === false ) {
-            update_option( 'uwb_cache_php', 0 );
-        }
-
-        if ( get_option( 'uwb_cache_php_lifespan' ) === false ) {
-            update_option( 'uwb_cache_php_lifespan', 10 );
-        }
-
-        if ( get_option( 'uwb_delay_js_exclusions' ) === false ) {
-            update_option( 'uwb_delay_js_exclusions', "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill\nnoscript\nuwb-lazy" );
-        }
-
-        if ( get_option( 'uwb_tuning_js_excludes' ) === false ) {
-            update_option( 'uwb_tuning_js_excludes', "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill" );
-        }
-
-        if ( get_option( 'uwb_tuning_js_defer_excludes' ) === false ) {
-            update_option( 'uwb_tuning_js_defer_excludes', "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill" );
+        if ( ! empty( $to_set ) ) {
+            Options::set_many( $to_set );
         }
 
         // 3. Copy drop-ins and enable WP_CACHE
@@ -145,7 +113,7 @@ class Activation {
         // 8. Check for WP Rocket settings import
         if ( get_option( 'wp_rocket_settings' ) !== false ) {
             return; //temp disable
-            update_option( 'uwb_show_rocket_import_prompt', 1 );
+            Options::set( 'uwb_show_rocket_import_prompt', 1 );
         }
     }
 
@@ -176,7 +144,7 @@ class Activation {
         $htaccess_path = $home_path . '.htaccess';
 
         // If Cache module is disabled, ensure our rules are cleanly removed
-        $module_cache_enabled = (int) get_option( 'uwb_module_cache_enabled', 1 );
+        $module_cache_enabled = (int) Options::get( 'uwb_module_cache_enabled', 1 );
         if ( ! $module_cache_enabled ) {
             self::remove_litespeed_htaccess();
             return;
@@ -207,8 +175,8 @@ class Activation {
             $current_content .= fread( $fp, 8192 );
         }
 
-        $cache_logged_in = (int) get_option( 'uwb_cache_logged_in', 0 );
-        $preload_enabled = (int) get_option( 'uwb_preload_enabled', 0 );
+        $cache_logged_in = (int) Options::get( 'uwb_cache_logged_in', 0 );
+        $preload_enabled = (int) Options::get( 'uwb_preload_enabled', 0 );
 
         $rules = array(
             '<IfModule LiteSpeed>',
@@ -216,9 +184,9 @@ class Activation {
         );
 
         if ( $preload_enabled === 3 ) {
-            $usleep     = (int) get_option( 'uwb_preload_usleep', 500 );
-            $load_limit = (float) get_option( 'uwb_preload_server_load_limit', 1.0 );
-            $threads    = (int) get_option( 'uwb_preload_threads', 3 );
+            $usleep     = (int) Options::get( 'uwb_preload_usleep', 500 );
+            $load_limit = (float) Options::get( 'uwb_preload_server_load_limit', 1.0 );
+            $threads    = (int) Options::get( 'uwb_preload_threads', 3 );
             $rules[] = '    # Enable LiteSpeed Server Native Crawler Engine & Directives';
             $rules[] = '    CacheEngine on crawler';
             $rules[] = '    SetEnv CRAWLER_USLEEP ' . $usleep;
@@ -353,7 +321,7 @@ class Activation {
     }
 
     public static function copy_object_cache_dropin() {
-        $type = intval( get_option( 'uwb_redis_enabled', 0 ) );
+        $type = intval( Options::get( 'uwb_redis_enabled', 0 ) );
         $destination = WP_CONTENT_DIR . '/object-cache.php';
 
         if ( $type === 1 ) {

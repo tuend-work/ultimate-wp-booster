@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                             $obj_active = wp_using_ext_object_cache();
                             $obj_details = 'No external persistent cache detected.';
                             if ( $obj_active ) {
-                                $oc_type  = intval( get_option( 'uwb_redis_enabled', 0 ) );
+                                $oc_type  = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_enabled', 0 ) );
                                 $oc_label = $oc_type === 2 ? 'Memcached' : 'Redis';
 
                                 global $wp_object_cache;
@@ -58,26 +58,26 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                 $active_opts = [];
 
                                 // HTML
-                                if ( intval( get_option( 'uwb_minify_html', 0 ) ) ) $active_opts[] = 'Minify HTML';
-                                if ( intval( get_option( 'uwb_gzip_enabled', 0 ) ) ) $active_opts[] = 'Gzip/Brotli';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_minify_html', 0 ) ) ) $active_opts[] = 'Minify HTML';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_gzip_enabled', 0 ) ) ) $active_opts[] = 'Gzip/Brotli';
 
                                 // CSS
-                                if ( intval( get_option( 'uwb_minify_css', 0 ) ) ) $active_opts[] = 'Minify CSS';
-                                if ( intval( get_option( 'uwb_combine_css', 0 ) ) ) $active_opts[] = 'Combine CSS';
-                                if ( intval( get_option( 'uwb_defer_css', 0 ) ) )   $active_opts[] = 'Defer CSS';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_minify_css', 0 ) ) ) $active_opts[] = 'Minify CSS';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_combine_css', 0 ) ) ) $active_opts[] = 'Combine CSS';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_defer_css', 0 ) ) )   $active_opts[] = 'Defer CSS';
 
                                 // JS
-                                if ( intval( get_option( 'uwb_minify_js', 0 ) ) )  $active_opts[] = 'Minify JS';
-                                if ( intval( get_option( 'uwb_combine_js', 0 ) ) )  $active_opts[] = 'Combine JS';
-                                if ( intval( get_option( 'uwb_defer_js', 0 ) ) )    $active_opts[] = 'Defer JS';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_minify_js', 0 ) ) )  $active_opts[] = 'Minify JS';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_combine_js', 0 ) ) )  $active_opts[] = 'Combine JS';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_defer_js', 0 ) ) )    $active_opts[] = 'Defer JS';
 
                                 // Media & Files
-                                if ( intval( get_option( 'uwb_lazyload_enabled', 0 ) ) ) $active_opts[] = 'Lazy Load Images';
-                                if ( intval( get_option( 'uwb_webp_enabled', 0 ) ) )     $active_opts[] = 'WebP';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_lazyload_enabled', 0 ) ) ) $active_opts[] = 'Lazy Load Images';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_webp_enabled', 0 ) ) )     $active_opts[] = 'WebP';
 
                                 // Fonts
-                                if ( intval( get_option( 'uwb_preload_fonts', 0 ) ) )    $active_opts[] = 'Font Preload';
-                                if ( intval( get_option( 'uwb_font_display_swap', 0 ) ) ) $active_opts[] = 'Font Display Swap';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_fonts', 0 ) ) )    $active_opts[] = 'Font Preload';
+                                if ( intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_font_display_swap', 0 ) ) ) $active_opts[] = 'Font Display Swap';
 
                                 // Count cached files — use transient to avoid recursive scan on every page load
                                 $file_count = get_transient( 'uwb_dashboard_cache_file_count' );
@@ -98,7 +98,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     set_transient( 'uwb_dashboard_cache_file_count', $file_count, MINUTE_IN_SECONDS );
                                 }
 
-                                $cache_lifespan = intval( get_option( 'uwb_cache_lifespan', 0 ) );
+                                $cache_lifespan = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cache_lifespan', 0 ) );
                                 if ( $cache_lifespan === 0 ) {
                                     $lifespan_display = 'Unlimited Lifespan';
                                 } elseif ( $cache_lifespan >= 1440 ) {
@@ -126,9 +126,9 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                             }
 
                             // 5. Browser Cache
-                            $browser_active = intval( get_option( 'uwb_browser_cache_enabled', 1 ) ) === 1;
+                            $browser_active = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_browser_cache_enabled', 1 ) ) === 1;
                             if ( $browser_active ) {
-                                $browser_lifespan = intval( get_option( 'uwb_browser_cache_lifespan', 10 ) );
+                                $browser_lifespan = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_browser_cache_lifespan', 10 ) );
                                 if ( $browser_lifespan >= 1440 ) {
                                     $browser_display = round( $browser_lifespan / 1440, 1 ) . ' day(s)';
                                 } elseif ( $browser_lifespan >= 60 ) {

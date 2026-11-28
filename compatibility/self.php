@@ -72,7 +72,7 @@ function uwb_debug_inject_bypass_reason() {
 add_action( 'init', 'uwb_handle_external_cron_trigger' );
 function uwb_handle_external_cron_trigger() {
     if ( isset( $_GET['uwb_preload_key'] ) ) {
-        $saved_key = get_option( 'uwb_preload_secret_key' );
+        $saved_key = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_secret_key' );
         if ( empty( $saved_key ) ) {
             wp_die( 'Secret key is empty.' );
         }

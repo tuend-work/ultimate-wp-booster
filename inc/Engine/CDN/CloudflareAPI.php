@@ -7,20 +7,20 @@ class CloudflareAPI {
 
     public static function is_configured( $zone_id = '', $token = '' ) {
         if ( empty( $zone_id ) ) {
-            $zone_id = get_option( 'uwb_cf_zone_id', '' );
+            $zone_id = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_zone_id', '' );
         }
         if ( empty( $token ) ) {
-            $token = get_option( 'uwb_cf_api_token', '' );
+            $token = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_api_token', '' );
         }
         return ! empty( $zone_id ) && ! empty( $token );
     }
 
     public static function test_connection( $zone_id = '', $token = '' ) {
         if ( empty( $zone_id ) ) {
-            $zone_id = get_option( 'uwb_cf_zone_id', '' );
+            $zone_id = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_zone_id', '' );
         }
         if ( empty( $token ) ) {
-            $token = get_option( 'uwb_cf_api_token', '' );
+            $token = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_api_token', '' );
         }
 
         if ( empty( $zone_id ) || empty( $token ) ) {
@@ -63,10 +63,10 @@ class CloudflareAPI {
 
     public static function purge_everything( $zone_id = '', $token = '' ) {
         if ( empty( $zone_id ) ) {
-            $zone_id = get_option( 'uwb_cf_zone_id', '' );
+            $zone_id = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_zone_id', '' );
         }
         if ( empty( $token ) ) {
-            $token = get_option( 'uwb_cf_api_token', '' );
+            $token = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_api_token', '' );
         }
 
         if ( empty( $zone_id ) || empty( $token ) ) {
@@ -110,10 +110,10 @@ class CloudflareAPI {
         }
 
         if ( empty( $zone_id ) ) {
-            $zone_id = get_option( 'uwb_cf_zone_id', '' );
+            $zone_id = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_zone_id', '' );
         }
         if ( empty( $token ) ) {
-            $token = get_option( 'uwb_cf_api_token', '' );
+            $token = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_api_token', '' );
         }
 
         if ( empty( $zone_id ) || empty( $token ) ) {

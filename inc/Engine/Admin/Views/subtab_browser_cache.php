@@ -21,8 +21,8 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                             );
 
                                             foreach ( $categories as $key => $label ) :
-                                                $opt_enabled  = intval( get_option( "uwb_browser_cache_{$key}", 1 ) );
-                                                $opt_lifespan = intval( get_option( "uwb_browser_cache_{$key}_lifespan", 525600 ) ); // 365 days
+                                                $opt_enabled  = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( "uwb_browser_cache_{$key}", 1 ) );
+                                                $opt_lifespan = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( "uwb_browser_cache_{$key}_lifespan", 525600 ) ); // 365 days
                                                 ?>
                                                 <div style="display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--uwb-border); border-radius: 8px; padding: 16px; gap: 20px; flex-wrap: wrap;">
                                                     <div style="flex: 1; min-width: 200px;">

@@ -8,19 +8,19 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                 <?php
                                 $oc_active = wp_using_ext_object_cache();
                                 $oc_dropin = file_exists( WP_CONTENT_DIR . '/object-cache.php' );
-                                $oc_type = intval( get_option( 'uwb_redis_enabled', 0 ) );
+                                $oc_type = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_enabled', 0 ) );
 
                                 // Fetch stats if active
                                 $stats_error = '';
                                 $stats_data = array();
 
                                 if ( $oc_active ) {
-                                    $curr_conn_type = get_option('uwb_redis_conn_type', 'tcp');
-                                    $curr_host = get_option('uwb_redis_host', '127.0.0.1');
-                                    $curr_port = get_option('uwb_redis_port', 6379);
-                                    $curr_socket = get_option('uwb_redis_socket', '');
-                                    $curr_password = get_option('uwb_redis_password', '');
-                                    $curr_db = get_option('uwb_redis_db', 0);
+                                    $curr_conn_type = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_conn_type', 'tcp');
+                                    $curr_host = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_host', '127.0.0.1');
+                                    $curr_port = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_port', 6379);
+                                    $curr_socket = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_socket', '');
+                                    $curr_password = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_password', '');
+                                    $curr_db = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_db', 0);
 
                                     if ( $oc_type === 2 ) {
                                         // Memcached
@@ -177,11 +177,11 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                                 <!-- Connection Info -->
                                                 <div style="border-top:1px solid var(--uwb-border); padding-top:12px; display:flex; flex-direction:column; gap:6px; font-size:13px;">
                                                     <?php
-                                                    $curr_conn_type = get_option('uwb_redis_conn_type', 'tcp');
-                                                    $curr_host = get_option('uwb_redis_host', '127.0.0.1');
-                                                    $curr_port = get_option('uwb_redis_port', 6379);
-                                                    $curr_socket = get_option('uwb_redis_socket', '');
-                                                    $curr_db = get_option('uwb_redis_db', 0);
+                                                    $curr_conn_type = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_conn_type', 'tcp');
+                                                    $curr_host = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_host', '127.0.0.1');
+                                                    $curr_port = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_port', 6379);
+                                                    $curr_socket = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_socket', '');
+                                                    $curr_db = \Ultimate_WP_Booster\Engine\Options\Options::get('uwb_redis_db', 0);
                                                     
                                                     if ( $oc_type === 0 ) {
                                                         $redis_available = extension_loaded('redis') || class_exists('Redis');
@@ -322,9 +322,9 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     <div class="uwb-form-group">
                                         <label for="uwb_redis_enabled">Enable Object Cache?</label>
                                         <select name="uwb_redis_enabled" id="uwb_redis_enabled" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:12px;">
-                                            <option value="0" <?php selected( get_option( 'uwb_redis_enabled', 0 ), 0 ); ?>>None</option>
-                                            <option value="1" <?php selected( get_option( 'uwb_redis_enabled', 0 ), 1 ); ?>>Redis / Valkey</option>
-                                            <option value="2" <?php selected( get_option( 'uwb_redis_enabled', 0 ), 2 ); ?>>Memcached</option>
+                                            <option value="0" <?php selected( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_enabled', 0 ), 0 ); ?>>None</option>
+                                            <option value="1" <?php selected( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_enabled', 0 ), 1 ); ?>>Redis / Valkey</option>
+                                            <option value="2" <?php selected( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_enabled', 0 ), 2 ); ?>>Memcached</option>
                                         </select>
                                         <p class="description" style="margin-bottom:0;">When enabled, database query results will be stored persistently in the selected cache backend. Our custom drop-in file will be automatically copied to <code>wp-content/object-cache.php</code>.</p>
                                     </div>
@@ -333,14 +333,14 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                         <div id="uwb-oc-conn-type-group" class="uwb-form-group">
                                             <label for="uwb_redis_conn_type">Connection Type</label>
                                             <select name="uwb_redis_conn_type" id="uwb_redis_conn_type" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:12px;">
-                                                <option value="tcp" <?php selected( get_option( 'uwb_redis_conn_type', 'tcp' ), 'tcp' ); ?>>TCP/IP (Host/Port)</option>
-                                                <option value="socket" <?php selected( get_option( 'uwb_redis_conn_type', 'tcp' ), 'socket' ); ?>>Unix Socket</option>
+                                                <option value="tcp" <?php selected( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_conn_type', 'tcp' ), 'tcp' ); ?>>TCP/IP (Host/Port)</option>
+                                                <option value="socket" <?php selected( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_conn_type', 'tcp' ), 'socket' ); ?>>Unix Socket</option>
                                             </select>
                                         </div>
 
                                         <div id="uwb-oc-db-group" class="uwb-form-group">
                                             <label for="uwb_redis_db">Database Index</label>
-                                            <input type="number" min="0" max="15" name="uwb_redis_db" id="uwb_redis_db" value="<?php echo esc_attr( get_option( 'uwb_redis_db', 0 ) ); ?>" />
+                                            <input type="number" min="0" max="15" name="uwb_redis_db" id="uwb_redis_db" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_db', 0 ) ); ?>" />
                                         </div>
                                     </div>
 
@@ -348,11 +348,11 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     <div id="redis-tcp-settings" style="display:grid; grid-template-columns: 2fr 1fr; gap:16px;">
                                         <div class="uwb-form-group">
                                             <label for="uwb_redis_host">Redis Host</label>
-                                            <input type="text" name="uwb_redis_host" id="uwb_redis_host" value="<?php echo esc_attr( get_option( 'uwb_redis_host', '127.0.0.1' ) ); ?>" />
+                                            <input type="text" name="uwb_redis_host" id="uwb_redis_host" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_host', '127.0.0.1' ) ); ?>" />
                                         </div>
                                         <div class="uwb-form-group">
                                             <label for="uwb_redis_port">Redis Port</label>
-                                            <input type="number" name="uwb_redis_port" id="uwb_redis_port" value="<?php echo esc_attr( get_option( 'uwb_redis_port', 6379 ) ); ?>" />
+                                            <input type="number" name="uwb_redis_port" id="uwb_redis_port" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_port', 6379 ) ); ?>" />
                                         </div>
                                     </div>
 
@@ -360,20 +360,20 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     <div id="redis-socket-settings" style="display:none;">
                                         <div class="uwb-form-group">
                                             <label for="uwb_redis_socket">Unix Socket Path</label>
-                                            <input type="text" name="uwb_redis_socket" id="uwb_redis_socket" placeholder="/var/run/redis/redis.sock" value="<?php echo esc_attr( get_option( 'uwb_redis_socket', '' ) ); ?>" />
+                                            <input type="text" name="uwb_redis_socket" id="uwb_redis_socket" placeholder="/var/run/redis/redis.sock" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_socket', '' ) ); ?>" />
                                         </div>
                                     </div>
 
                                     <!-- Password Setting -->
                                     <div id="uwb-oc-password-group" class="uwb-form-group" style="margin-bottom:20px;">
                                         <label for="uwb_redis_password">Redis Password (Optional)</label>
-                                        <input type="password" name="uwb_redis_password" id="uwb_redis_password" placeholder="Leave blank if no password" value="<?php echo esc_attr( get_option( 'uwb_redis_password', '' ) ); ?>" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:12px; font-size:14px;" autocomplete="new-password" />
+                                        <input type="password" name="uwb_redis_password" id="uwb_redis_password" placeholder="Leave blank if no password" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_password', '' ) ); ?>" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:12px; font-size:14px;" autocomplete="new-password" />
                                     </div>
 
                                     <!-- Key Prefix / Salt Setting -->
                                     <div id="uwb-oc-prefix-group" class="uwb-form-group">
                                         <label for="uwb_redis_prefix">Redis Key Prefix / Salt</label>
-                                        <input type="text" name="uwb_redis_prefix" id="uwb_redis_prefix" placeholder="uwb_oc:" value="<?php echo esc_attr( get_option( 'uwb_redis_prefix', 'uwb_oc:' ) ); ?>" />
+                                        <input type="text" name="uwb_redis_prefix" id="uwb_redis_prefix" placeholder="uwb_oc:" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_prefix', 'uwb_oc:' ) ); ?>" />
                                         <p class="description">Prefix to avoid conflicts with other sites sharing the same Redis database. Default is <code>uwb_oc:</code>.</p>
                                     </div>
 
@@ -381,15 +381,15 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:20px;">
                                         <div class="uwb-form-group">
                                             <label for="uwb_redis_timeout">Timeout (seconds)</label>
-                                            <input type="number" step="0.1" min="0.1" name="uwb_redis_timeout" id="uwb_redis_timeout" value="<?php echo esc_attr( get_option( 'uwb_redis_timeout', 1.0 ) ); ?>" />
+                                            <input type="number" step="0.1" min="0.1" name="uwb_redis_timeout" id="uwb_redis_timeout" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_timeout', 1.0 ) ); ?>" />
                                         </div>
                                         <div class="uwb-form-group">
                                             <label for="uwb_redis_read_timeout">Read Timeout (seconds)</label>
-                                            <input type="number" step="0.1" min="0.1" name="uwb_redis_read_timeout" id="uwb_redis_read_timeout" value="<?php echo esc_attr( get_option( 'uwb_redis_read_timeout', 1.0 ) ); ?>" />
+                                            <input type="number" step="0.1" min="0.1" name="uwb_redis_read_timeout" id="uwb_redis_read_timeout" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_read_timeout', 1.0 ) ); ?>" />
                                         </div>
                                         <div class="uwb-form-group">
                                             <label for="uwb_redis_retry_interval">Retry Interval (ms)</label>
-                                            <input type="number" name="uwb_redis_retry_interval" id="uwb_redis_retry_interval" placeholder="e.g. 100" value="<?php echo esc_attr( get_option( 'uwb_redis_retry_interval', '' ) ); ?>" />
+                                            <input type="number" name="uwb_redis_retry_interval" id="uwb_redis_retry_interval" placeholder="e.g. 100" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_retry_interval', '' ) ); ?>" />
                                         </div>
                                     </div>
 

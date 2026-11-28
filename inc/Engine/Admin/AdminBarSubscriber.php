@@ -105,7 +105,7 @@ class AdminBarSubscriber implements Subscriber_Interface {
         }
 
         // ── 3. Clear All Cache (parent = immediate purge all, children = components) ─
-        $cache_enabled = (bool) get_option( 'uwb_module_cache_enabled', 1 );
+        $cache_enabled = (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_module_cache_enabled', 1 );
         $sub_nodes = array();
 
         if ( $cache_enabled ) {
@@ -149,7 +149,7 @@ class AdminBarSubscriber implements Subscriber_Interface {
         }
 
         // Sub: Clear Cloudflare Cache
-        $cf_email = get_option( 'uwb_cloudflare_email', '' );
+        $cf_email = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cloudflare_email', '' );
         if ( ! empty( $cf_email ) ) {
             $clear_zone_url = wp_nonce_url( admin_url( 'admin-post.php?action=uwb_clear_cdn_zone_cache' ), 'uwb_clear_cdn_zone_cache_action' );
             $sub_nodes[] = array(
@@ -194,7 +194,7 @@ class AdminBarSubscriber implements Subscriber_Interface {
         }
 
         // ── 4. Flush All & Preload (only if both Page Cache AND Preload are enabled) ──
-        $preload_enabled = (bool) get_option( 'uwb_module_preload_enabled', 1 );
+        $preload_enabled = (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_module_preload_enabled', 1 );
         if ( $cache_enabled && $preload_enabled ) {
             $flush_all_preload_url = wp_nonce_url( admin_url( 'admin-post.php?action=uwb_flush_all_preload' ), 'uwb_flush_all_preload_action' );
             $wp_admin_bar->add_node( array(
@@ -313,13 +313,13 @@ class AdminBarSubscriber implements Subscriber_Interface {
 
         if ( ! empty( $url ) && isset( $option_map[ $section ] ) ) {
             $option_key    = $option_map[ $section ];
-            $existing      = get_option( $option_key, '' );
+            $existing      = \Ultimate_WP_Booster\Engine\Options\Options::get( $option_key, '' );
             $lines         = array_filter( array_map( 'trim', explode( "\n", $existing ) ) );
             $relative_path = wp_parse_url( $url, PHP_URL_PATH );
 
             if ( $relative_path && ! in_array( $relative_path, $lines, true ) ) {
                 $lines[] = $relative_path;
-                update_option( $option_key, implode( "\n", $lines ) );
+                \Ultimate_WP_Booster\Engine\Options\Options::set( $option_key, implode( "\n", $lines ) );
             }
         }
 
@@ -462,11 +462,11 @@ class AdminBarSubscriber implements Subscriber_Interface {
     }
 
     private function flush_object_cache_internal() {
-        $oc_type = intval( get_option( 'uwb_redis_enabled', 0 ) );
+        $oc_type = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_enabled', 0 ) );
         if ( $oc_type === 2 ) {
             if ( class_exists( 'Memcached' ) ) {
-                $mc_host = get_option( 'uwb_redis_host', '127.0.0.1' );
-                $mc_port = intval( get_option( 'uwb_redis_port', 11211 ) );
+                $mc_host = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_host', '127.0.0.1' );
+                $mc_port = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_port', 11211 ) );
                 if ( $mc_port === 6379 ) {
                     $mc_port = 11211;
                 }
@@ -476,12 +476,12 @@ class AdminBarSubscriber implements Subscriber_Interface {
             }
         } else {
             if ( class_exists( 'Redis' ) ) {
-                $conn_type = get_option( 'uwb_redis_conn_type', 'tcp' );
-                $redis_host = get_option( 'uwb_redis_host', '127.0.0.1' );
-                $redis_port = get_option( 'uwb_redis_port', 6379 );
-                $redis_socket = get_option( 'uwb_redis_socket', '' );
-                $redis_password = get_option( 'uwb_redis_password', '' );
-                $redis_db = get_option( 'uwb_redis_db', 0 );
+                $conn_type = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_conn_type', 'tcp' );
+                $redis_host = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_host', '127.0.0.1' );
+                $redis_port = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_port', 6379 );
+                $redis_socket = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_socket', '' );
+                $redis_password = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_password', '' );
+                $redis_db = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_db', 0 );
 
                 $redis = new \Redis();
                 try {

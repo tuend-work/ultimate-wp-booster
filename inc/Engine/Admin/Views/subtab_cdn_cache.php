@@ -10,19 +10,19 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; margin-top:20px;">
                                         <div class="uwb-form-group">
                                             <label for="uwb_cf_zone_id">Cloudflare Zone ID</label>
-                                            <input type="text" name="uwb_cf_zone_id" id="uwb_cf_zone_id" value="<?php echo esc_attr( get_option( 'uwb_cf_zone_id', '' ) ); ?>" placeholder="e.g. c2547eb745079dac9320b638f5e225cf" style="width:100%; padding:12px; border:1px solid var(--uwb-border); border-radius:8px; font-size:13.5px;" />
+                                            <input type="text" name="uwb_cf_zone_id" id="uwb_cf_zone_id" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_zone_id', '' ) ); ?>" placeholder="e.g. c2547eb745079dac9320b638f5e225cf" style="width:100%; padding:12px; border:1px solid var(--uwb-border); border-radius:8px; font-size:13.5px;" />
                                             <p class="description">Found on your Cloudflare Dashboard &rarr; Domain Overview page (right sidebar).</p>
                                         </div>
                                         <div class="uwb-form-group">
                                             <label for="uwb_cf_api_token">Cloudflare API Token</label>
-                                            <input type="password" name="uwb_cf_api_token" id="uwb_cf_api_token" value="<?php echo esc_attr( get_option( 'uwb_cf_api_token', '' ) ); ?>" placeholder="API Token with Cache Purge permission" style="width:100%; padding:12px; border:1px solid var(--uwb-border); border-radius:8px; font-size:13.5px;" autocomplete="new-password" />
+                                            <input type="password" name="uwb_cf_api_token" id="uwb_cf_api_token" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_api_token', '' ) ); ?>" placeholder="API Token with Cache Purge permission" style="width:100%; padding:12px; border:1px solid var(--uwb-border); border-radius:8px; font-size:13.5px;" autocomplete="new-password" />
                                             <p class="description">Create token at Cloudflare Profile &rarr; API Tokens with <code>Zone - Cache Purge - Purge</code> permission.</p>
                                         </div>
                                     </div>
 
                                     <div style="margin-bottom:20px; background:#fff; padding:16px; border:1px solid var(--uwb-border); border-radius:8px;">
                                         <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer;">
-                                            <input type="checkbox" name="uwb_cf_auto_purge_on_clear" value="1" <?php checked( get_option( 'uwb_cf_auto_purge_on_clear', 1 ), 1 ); ?> />
+                                            <input type="checkbox" name="uwb_cf_auto_purge_on_clear" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cf_auto_purge_on_clear', 1 ), 1 ); ?> />
                                             Auto-purge Cloudflare CDN Edge Cache when clearing plugin cache
                                         </label>
                                     </div>

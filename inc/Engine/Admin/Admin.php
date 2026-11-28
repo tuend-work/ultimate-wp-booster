@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 use Ultimate_WP_Booster\Engine\Cache\CacheManager;
 use Ultimate_WP_Booster\Engine\Preload\Preloader;
 use Ultimate_WP_Booster\Engine\Activation\Activation;
+use Ultimate_WP_Booster\Engine\Options\Options;
 
 class Admin {
 
@@ -32,194 +33,15 @@ class Admin {
             delete_transient( 'uwb_dashboard_cache_file_count' );
         } );
 
-        $options_to_sync = array(
-            // Module enable flags
-            'uwb_module_cache_enabled',
-            'uwb_module_preload_enabled',
-            'uwb_module_optimizer_enabled',
-            'uwb_module_cdn_enabled',
-            'uwb_module_media_opt_enabled',
-            'uwb_module_general_enabled',
-            'uwb_module_object_cache_enabled',
-            'uwb_module_html_enabled',
-            'uwb_module_css_enabled',
-            'uwb_module_js_enabled',
-            'uwb_module_font_enabled',
-            'uwb_module_database_enabled',
-            // Cache settings
-            'uwb_cache_page_enabled',
-            'uwb_litespeed_server_only_cache',
-            'uwb_cache_lifespan',
-            'uwb_excluded_urls',
-            'uwb_cache_logged_in',
-            'uwb_cache_logged_in_lifespan',
-            'uwb_browser_cache_enabled',
-            'uwb_browser_cache_lifespan',
-            'uwb_browser_cache_html',
-            'uwb_browser_cache_html_lifespan',
-            'uwb_browser_cache_css',
-            'uwb_browser_cache_css_lifespan',
-            'uwb_browser_cache_js',
-            'uwb_browser_cache_js_lifespan',
-            'uwb_browser_cache_image',
-            'uwb_browser_cache_image_lifespan',
-            'uwb_browser_cache_font',
-            'uwb_browser_cache_font_lifespan',
-            'uwb_browser_cache_other',
-            'uwb_browser_cache_other_lifespan',
-            'uwb_ignored_query',
-            'uwb_redis_enabled',
-            'uwb_redis_conn_type',
-            'uwb_redis_host',
-            'uwb_redis_port',
-            'uwb_redis_socket',
-            'uwb_redis_password',
-            'uwb_redis_db',
-            'uwb_redis_prefix',
-            'uwb_redis_timeout',
-            'uwb_redis_read_timeout',
-            'uwb_redis_retry_interval',
-            'uwb_cache_404',
-            'uwb_exclude_cookies',
-            'uwb_exclude_user_agents',
-            'uwb_always_purge_urls',
-            'uwb_cache_query_strings',
-            'uwb_cache_xml_sitemaps',
-            'uwb_cache_xml_sitemaps_lifespan',
-            'uwb_cache_php',
-            'uwb_cache_php_lifespan',
-            'uwb_css_minify',
-            'uwb_css_combine',
-            'uwb_css_combine_ext_inline',
-            'uwb_css_load_async',
-            'uwb_css_font_display_opt',
-            'uwb_js_minify',
-            'uwb_js_combine',
-            'uwb_js_combine_ext_inline',
-            'uwb_js_load_defer',
-            'uwb_html_minify',
-            'uwb_html_remove_qs',
-            'uwb_html_remove_gfonts',
-            'uwb_html_remove_emoji',
-            'uwb_html_remove_noscript',
-            'uwb_html_lazy_load_elements_enabled',
-            'uwb_html_lazy_load_elements',
-            'uwb_html_lazy_load_elements_excludes',
-            'uwb_media_lazy_load_images',
-            'uwb_media_optimize_viewport_images',
-            'uwb_media_lazy_load_iframes',
-            'uwb_media_image_placeholder',
-            'uwb_media_add_missing_sizes',
-            'uwb_media_lazy_load_excludes',
-            'uwb_media_lazy_load_class_excludes',
-            'uwb_tuning_css_excludes',
-            'uwb_tuning_js_excludes',
-            'uwb_tuning_js_defer_excludes',
-            'uwb_tuning_critical_css',
-            'uwb_auto_critical_css',
-            'uwb_ignore_all_query_strings',
-            'uwb_auto_collect_params',
-            'uwb_collected_params',
-            'uwb_cache_search',
-            'uwb_heartbeat_control',
-            'uwb_heartbeat_interval',
-            'uwb_preconnect_domains',
-            'uwb_delay_js',
-            'uwb_delay_js_exclusions',
-            'uwb_debug_mode',
-            'uwb_cdn_enabled',
-            'uwb_cdn_provider',
-            'uwb_cdn_account_id',
-            'uwb_cdn_access_key',
-            'uwb_cdn_secret_key',
-            'uwb_cdn_bucket',
-            'uwb_cdn_endpoint',
-            'uwb_cdn_region',
-            'uwb_cdn_custom_domain',
-            'uwb_cdn_media_custom_domain',
-            'uwb_cdn_cache_control',
-            'uwb_cdn_file_types_images',
-            'uwb_cdn_file_types_css',
-            'uwb_cdn_file_types_js',
-            'uwb_cdn_file_types_fonts',
-            'uwb_cdn_file_types_media',
-            'uwb_cdn_auto_upload',
-            'uwb_cdn_auto_upload_combined',
-            'uwb_cdn_auto_purge_minified',
-            'uwb_cdn_auto_delete',
-            'uwb_cdn_delete_local',
-            'uwb_cdn_distribute_css',
-            'uwb_cdn_auto_upload_combined_css',
-            'uwb_cdn_auto_upload_minified_css',
-            'uwb_cdn_auto_purge_css_cdn',
-            'uwb_cdn_distribute_js',
-            'uwb_cdn_auto_upload_combined_js',
-            'uwb_cdn_auto_upload_minified_js',
-            'uwb_cdn_auto_purge_js_cdn',
-            'uwb_cdn_distribute_html',
-            'uwb_cdn_auto_rewrite_html_urls',
-            'uwb_cdn_auto_purge_html_cf',
-            'uwb_cdn_distribute_media',
-            'uwb_cdn_auto_upload_attachment',
-            'uwb_cdn_auto_update_attachment',
-            'uwb_cdn_auto_rewrite_attachment_url',
-            'uwb_cdn_auto_delete_attachment',
-            'uwb_cdn_distribute_font',
-            'uwb_cdn_auto_upload_fonts',
-            'uwb_cdn_auto_rewrite_font_urls',
-            'uwb_cf_enabled',
-            'uwb_cf_zone_id',
-            'uwb_cf_api_token',
-            'uwb_cf_auto_purge_on_clear',
-            'uwb_general_disable_emojis',
-            'uwb_general_disable_dashicons',
-            'uwb_general_disable_embeds',
-            'uwb_general_disable_xmlrpc',
-            'uwb_general_remove_jquery_migrate',
-            'uwb_general_hide_wp_version',
-            'uwb_general_remove_wlwmanifest',
-            'uwb_general_remove_rsd',
-            'uwb_general_remove_shortlink',
-            'uwb_general_disable_rss_feeds',
-            'uwb_general_remove_rss_feed_links',
-            'uwb_general_disable_self_pingbacks',
-            'uwb_general_disable_rest_api',
-            'uwb_general_remove_rest_api_links',
-            'uwb_general_disable_google_maps',
-            'uwb_general_disable_password_strength_meter',
-            'uwb_general_disable_comments',
-            'uwb_general_remove_comment_urls',
-            'uwb_general_add_blank_favicon',
-            'uwb_general_remove_global_styles',
-            'uwb_general_disable_heartbeat',
-            'uwb_general_heartbeat_frequency',
-            'uwb_general_limit_post_revisions',
-            'uwb_general_autosave_interval',
-        );
-        foreach ( $options_to_sync as $opt ) {
-            add_action( "update_option_{$opt}", array( $this, 'write_config_file_and_purge' ) );
-            add_action( "add_option_{$opt}", array( $this, 'write_config_file_and_purge' ) );
-        }
+        // Sync config & LiteSpeed .htaccess once when bundled settings change
+        add_action( 'update_option_' . Options::OPTION_NAME, array( $this, 'on_uwb_settings_saved' ) );
+        add_action( 'add_option_' . Options::OPTION_NAME, array( $this, 'on_uwb_settings_saved' ) );
 
         // Also sync config when WordPress timezone settings change
         add_action( 'update_option_timezone_string', array( $this, 'write_config_file_and_purge' ) );
         add_action( 'add_option_timezone_string', array( $this, 'write_config_file_and_purge' ) );
         add_action( 'update_option_gmt_offset', array( $this, 'write_config_file_and_purge' ) );
         add_action( 'add_option_gmt_offset', array( $this, 'write_config_file_and_purge' ) );
-
-        // Auto-update .htaccess when relevant LiteSpeed cache / preload options change
-        $htaccess_options = array(
-            'uwb_preload_enabled',
-            'uwb_cache_logged_in',
-            'uwb_module_cache_enabled',
-            'uwb_preload_usleep',
-            'uwb_preload_server_load_limit',
-            'uwb_preload_threads',
-        );
-        foreach ( $htaccess_options as $h_opt ) {
-            add_action( "update_option_{$h_opt}", array( '\Ultimate_WP_Booster\Engine\Activation\Activation', 'update_litespeed_htaccess' ) );
-            add_action( "add_option_{$h_opt}", array( '\Ultimate_WP_Booster\Engine\Activation\Activation', 'update_litespeed_htaccess' ) );
-        }
 
         // Redis AJAX hooks
         add_action( 'wp_ajax_uwb_test_redis_connection', array( $this, 'ajax_test_redis_connection' ) );
@@ -232,6 +54,11 @@ class Admin {
         add_action( 'wp_ajax_uwb_restore_single_attachment', array( $this, 'ajax_restore_single_attachment' ) );
         add_action( 'wp_ajax_uwb_clear_cdn_cache', array( $this, 'ajax_clear_cdn_cache' ) );
         add_action( 'admin_init', array( $this, 'handle_import_export' ) );
+    }
+
+    public function on_uwb_settings_saved() {
+        CacheManager::write_config_file( true );
+        Activation::update_litespeed_htaccess();
     }
 
     public function write_config_file_and_purge() {
@@ -508,6 +335,27 @@ class Admin {
         register_setting( 'uwb_settings_group', 'uwb_general_heartbeat_frequency', 'sanitize_text_field' );
         register_setting( 'uwb_settings_group', 'uwb_general_limit_post_revisions', 'sanitize_text_field' );
         register_setting( 'uwb_settings_group', 'uwb_general_autosave_interval', 'sanitize_text_field' );
+
+        // Intercept options.php saves for uwb_settings_group and batch into `uwb_settings`
+        if ( isset( $_POST['option_page'] ) && $_POST['option_page'] === 'uwb_settings_group' ) {
+            Options::begin_batch();
+            global $wp_registered_settings;
+            if ( is_array( $wp_registered_settings ) ) {
+                foreach ( $wp_registered_settings as $opt_name => $opt_args ) {
+                    if ( ( $opt_args['group'] ?? '' ) === 'uwb_settings_group' ) {
+                        add_filter( "pre_update_option_{$opt_name}", static function ( $value, $old_value, $option ) {
+                            Options::set( $option, $value );
+                            return $old_value;
+                        }, 10, 3 );
+                    }
+                }
+            }
+            add_filter( 'wp_redirect', static function ( $location ) {
+                Options::commit_batch();
+                return $location;
+            }, 1 );
+            add_action( 'shutdown', array( Options::class, 'commit_batch' ), 1 );
+        }
     }
 
     public function sanitize_taxonomy_terms_array( $input ) {
@@ -537,7 +385,7 @@ class Admin {
      */
     public function sanitize_js_combine( $val ) {
         $val = intval( $val );
-        $delay_js = isset( $_POST['uwb_delay_js'] ) ? intval( $_POST['uwb_delay_js'] ) : intval( get_option( 'uwb_delay_js', 0 ) );
+        $delay_js = isset( $_POST['uwb_delay_js'] ) ? intval( $_POST['uwb_delay_js'] ) : intval( Options::get( 'uwb_delay_js', 0 ) );
         if ( $val === 1 && $delay_js === 1 ) {
             add_settings_error(
                 'uwb_js_combine',
@@ -653,7 +501,7 @@ class Admin {
     }
 
     private function get_preload_sitemap_setting_value() {
-        $value = get_option( 'uwb_preload_sitemap', '' );
+        $value = Options::get( 'uwb_preload_sitemap', '' );
         if ( empty( $value ) ) {
             $uris = $this->get_default_preload_sitemaps();
         } else {
@@ -673,7 +521,7 @@ class Admin {
     }
 
     private function get_priority_urls_setting_value() {
-        $value = get_option( 'uwb_priority_urls', '' );
+        $value = Options::get( 'uwb_priority_urls', '' );
         if ( empty( $value ) ) {
             return '';
         }
@@ -690,7 +538,7 @@ class Admin {
     }
 
     private function get_excluded_urls_setting_value() {
-        $value = get_option( 'uwb_excluded_urls', '' );
+        $value = Options::get( 'uwb_excluded_urls', '' );
         if ( empty( $value ) ) {
             return '';
         }
@@ -707,7 +555,7 @@ class Admin {
     }
 
     private function get_always_purge_urls_setting_value() {
-        $value = get_option( 'uwb_always_purge_urls', '' );
+        $value = Options::get( 'uwb_always_purge_urls', '' );
         if ( empty( $value ) ) {
             return '';
         }
@@ -724,7 +572,7 @@ class Admin {
     }
 
     public function render_taxonomy_terms_checklist() {
-        $selected_terms = get_option( 'uwb_imp_taxonomy_terms', array() );
+        $selected_terms = Options::get( 'uwb_imp_taxonomy_terms', array() );
         if ( ! is_array( $selected_terms ) ) {
             $selected_terms = array();
         }
@@ -767,7 +615,7 @@ class Admin {
         }
 
         $important_sitemap = home_url( '/important-sitemap.xml' );
-        $value = get_option( 'uwb_preload_sitemap', '' );
+        $value = Options::get( 'uwb_preload_sitemap', '' );
         $lines = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", '', (string) $value ) ) ) );
 
         if ( empty( $lines ) ) {
@@ -776,7 +624,7 @@ class Admin {
             array_unshift( $lines, $important_sitemap );
         }
 
-        update_option( 'uwb_preload_sitemap', implode( "\n", array_values( array_unique( $lines ) ) ) );
+        Options::set( 'uwb_preload_sitemap', implode( "\n", array_values( array_unique( $lines ) ) ) );
         update_option( 'uwb_preload_sitemap_defaults_migrated', 1 );
     }
 
@@ -796,21 +644,21 @@ class Admin {
         // Migrate options from hours to minutes for older versions
         $migrated_hours_to_mins = get_option( 'uwb_hours_to_minutes_migrated_v2' );
         if ( ! $migrated_hours_to_mins ) {
-            $cache_lifespan = get_option( 'uwb_cache_lifespan' );
+            $cache_lifespan = Options::get( 'uwb_cache_lifespan' );
             if ( $cache_lifespan !== false && floatval( $cache_lifespan ) < 48 ) {
-                update_option( 'uwb_cache_lifespan', floatval( $cache_lifespan ) * 60 );
+                Options::set( 'uwb_cache_lifespan', floatval( $cache_lifespan ) * 60 );
             }
-            $browser_lifespan = get_option( 'uwb_browser_cache_lifespan' );
+            $browser_lifespan = Options::get( 'uwb_browser_cache_lifespan' );
             if ( $browser_lifespan !== false && floatval( $browser_lifespan ) < 48 ) {
-                update_option( 'uwb_browser_cache_lifespan', floatval( $browser_lifespan ) * 60 );
+                Options::set( 'uwb_browser_cache_lifespan', floatval( $browser_lifespan ) * 60 );
             }
-            $xml_lifespan = get_option( 'uwb_cache_xml_sitemaps_lifespan' );
+            $xml_lifespan = Options::get( 'uwb_cache_xml_sitemaps_lifespan' );
             if ( $xml_lifespan !== false && floatval( $xml_lifespan ) < 48 ) {
-                update_option( 'uwb_cache_xml_sitemaps_lifespan', floatval( $xml_lifespan ) * 60 );
+                Options::set( 'uwb_cache_xml_sitemaps_lifespan', floatval( $xml_lifespan ) * 60 );
             }
-            $php_lifespan = get_option( 'uwb_cache_php_lifespan' );
+            $php_lifespan = Options::get( 'uwb_cache_php_lifespan' );
             if ( $php_lifespan !== false && floatval( $php_lifespan ) < 48 ) {
-                update_option( 'uwb_cache_php_lifespan', floatval( $php_lifespan ) * 60 );
+                Options::set( 'uwb_cache_php_lifespan', floatval( $php_lifespan ) * 60 );
             }
             update_option( 'uwb_hours_to_minutes_migrated_v2', 1 );
         }
@@ -859,10 +707,10 @@ class Admin {
         }
 
         try {
-            $host   = get_option( 'uwb_redis_host', '127.0.0.1' );
-            $port   = intval( get_option( 'uwb_redis_port', 6379 ) );
-            $pw     = get_option( 'uwb_redis_password', '' );
-            $db     = intval( get_option( 'uwb_redis_db', 0 ) );
+            $host   = Options::get( 'uwb_redis_host', '127.0.0.1' );
+            $port   = intval( Options::get( 'uwb_redis_port', 6379 ) );
+            $pw     = Options::get( 'uwb_redis_password', '' );
+            $db     = intval( Options::get( 'uwb_redis_db', 0 ) );
 
             $r = new \Redis();
             if ( ! @$r->connect( $host, $port, 1 ) ) {
@@ -1003,7 +851,7 @@ class Admin {
 
             $export_data = array();
             foreach ( $options_to_export as $opt ) {
-                $export_data[ $opt ] = get_option( $opt );
+                $export_data[ $opt ] = Options::get( $opt );
             }
 
             $json = json_encode( $export_data, JSON_PRETTY_PRINT );
@@ -1100,10 +948,14 @@ class Admin {
                         'uwb_collected_params'
                     );
 
+                    $import_batch = array();
                     foreach ( $options_to_import as $opt ) {
                         if ( isset( $settings[ $opt ] ) ) {
-                            update_option( $opt, $settings[ $opt ] );
+                            $import_batch[ $opt ] = $settings[ $opt ];
                         }
+                    }
+                    if ( ! empty( $import_batch ) ) {
+                        Options::set_many( $import_batch );
                     }
 
                     // Force sync config file
@@ -1126,7 +978,7 @@ class Admin {
     }
 
     private function render_toggle_switch( $option_name, $label_desc, $detailed_desc = '', $disabled = false ) {
-        $val = intval( get_option( $option_name, 0 ) );
+        $val = intval( Options::get( $option_name, 0 ) );
         if ( $disabled ) {
             $val = 0; // force 0 if disabled
         }
@@ -1166,7 +1018,7 @@ class Admin {
      * @param string $description Mô tả ngắn về module
      */
     private function render_module_banner( $option_key, $module_name, $description = '' ) {
-        $is_enabled = (int) get_option( $option_key, 1 );
+        $is_enabled = (int) Options::get( $option_key, 1 );
         $content_id = 'uwb-mcontent-' . esc_attr( str_replace( array( 'uwb_module_', '_enabled' ), '', $option_key ) );
         ?>
         <div class="uwb-module-banner-inline"
@@ -1217,7 +1069,7 @@ class Admin {
      * @param string $icon_svg    (Optional) Mã SVG icon cho tiêu đề
      */
     private function render_submodule_header( $option_key, $sub_title, $icon_svg = '' ) {
-        $is_enabled = (int) get_option( $option_key, 1 );
+        $is_enabled = (int) Options::get( $option_key, 1 );
         $content_id = 'uwb-mcontent-' . esc_attr( str_replace( array( 'uwb_module_', '_enabled' ), '', $option_key ) );
         ?>
         <div class="uwb-submodule-header"
@@ -1245,7 +1097,7 @@ class Admin {
     }
 
     private function render_textarea_setting( $option_name, $label_desc, $placeholder = '', $detailed_desc = '', $disabled = false ) {
-        $val = get_option( $option_name, '' );
+        $val = Options::get( $option_name, '' );
         if ( $disabled ) {
             $val = '';
         }
@@ -1266,7 +1118,7 @@ class Admin {
     }
 
     private function render_select_setting( $option_name, $label_desc, $options, $detailed_desc = '' ) {
-        $val = get_option( $option_name, 'default' );
+        $val = Options::get( $option_name, 'default' );
         ?>
         <div class="uwb-opt-row" style="display: flex; justify-content: space-between; align-items: flex-start; background: #fff; border: 1px solid var(--uwb-border); border-radius: 8px; padding: 20px; margin-bottom: 16px; gap: 20px; flex-wrap: wrap;">
             <div style="flex: 1; min-width: 250px;">
@@ -1421,12 +1273,12 @@ class Admin {
         $is_stored = isset( $_POST['is_stored'] ) ? intval( $_POST['is_stored'] ) : 0;
 
         if ( $is_stored ) {
-            $type = intval( get_option( 'uwb_redis_enabled', 0 ) );
-            $conn_type = get_option( 'uwb_redis_conn_type', 'tcp' );
-            $host = get_option( 'uwb_redis_host', '127.0.0.1' );
-            $port = intval( get_option( 'uwb_redis_port', $type === 2 ? 11211 : 6379 ) );
-            $socket = get_option( 'uwb_redis_socket', '' );
-            $password = get_option( 'uwb_redis_password', '' );
+            $type = intval( Options::get( 'uwb_redis_enabled', 0 ) );
+            $conn_type = Options::get( 'uwb_redis_conn_type', 'tcp' );
+            $host = Options::get( 'uwb_redis_host', '127.0.0.1' );
+            $port = intval( Options::get( 'uwb_redis_port', $type === 2 ? 11211 : 6379 ) );
+            $socket = Options::get( 'uwb_redis_socket', '' );
+            $password = Options::get( 'uwb_redis_password', '' );
         } else {
             $type = isset( $_POST['type'] ) ? intval( $_POST['type'] ) : 1;
             $host = isset( $_POST['host'] ) ? sanitize_text_field( $_POST['host'] ) : '127.0.0.1';
@@ -1538,11 +1390,11 @@ class Admin {
         if ( $flushed ) {
             wp_send_json_success( array( 'message' => 'Object Cache flushed successfully!' ) );
         } else {
-            $oc_type = intval( get_option( 'uwb_redis_enabled', 0 ) );
+            $oc_type = intval( Options::get( 'uwb_redis_enabled', 0 ) );
             if ( $oc_type === 2 ) {
                 if ( class_exists( 'Memcached' ) ) {
-                    $mc_host = get_option( 'uwb_redis_host', '127.0.0.1' );
-                    $mc_port = intval( get_option( 'uwb_redis_port', 11211 ) );
+                    $mc_host = Options::get( 'uwb_redis_host', '127.0.0.1' );
+                    $mc_port = intval( Options::get( 'uwb_redis_port', 11211 ) );
                     if ( $mc_port === 6379 ) {
                         $mc_port = 11211;
                     }
@@ -1555,9 +1407,9 @@ class Admin {
                 }
             } else {
                 if ( class_exists( 'Redis' ) ) {
-                    $redis_host = get_option( 'uwb_redis_host', '127.0.0.1' );
-                    $redis_port = get_option( 'uwb_redis_port', 6379 );
-                    $redis_password = get_option( 'uwb_redis_password', '' );
+                    $redis_host = Options::get( 'uwb_redis_host', '127.0.0.1' );
+                    $redis_port = Options::get( 'uwb_redis_port', 6379 );
+                    $redis_password = Options::get( 'uwb_redis_password', '' );
 
                     $redis = new \Redis();
                     try {
@@ -1618,8 +1470,8 @@ class Admin {
             wp_send_json_error( 'Permission denied' );
         }
 
-        $zone_id = isset( $_POST['zone_id'] ) ? sanitize_text_field( $_POST['zone_id'] ) : get_option( 'uwb_cf_zone_id', '' );
-        $token   = isset( $_POST['api_token'] ) ? sanitize_text_field( $_POST['api_token'] ) : get_option( 'uwb_cf_api_token', '' );
+        $zone_id = isset( $_POST['zone_id'] ) ? sanitize_text_field( $_POST['zone_id'] ) : Options::get( 'uwb_cf_zone_id', '' );
+        $token   = isset( $_POST['api_token'] ) ? sanitize_text_field( $_POST['api_token'] ) : Options::get( 'uwb_cf_api_token', '' );
 
         $res = \Ultimate_WP_Booster\Engine\CDN\CloudflareAPI::test_connection( $zone_id, $token );
         if ( is_wp_error( $res ) ) {
@@ -1638,8 +1490,8 @@ class Admin {
             wp_send_json_error( 'Permission denied' );
         }
 
-        $zone_id = isset( $_POST['zone_id'] ) ? sanitize_text_field( $_POST['zone_id'] ) : get_option( 'uwb_cf_zone_id', '' );
-        $token   = isset( $_POST['api_token'] ) ? sanitize_text_field( $_POST['api_token'] ) : get_option( 'uwb_cf_api_token', '' );
+        $zone_id = isset( $_POST['zone_id'] ) ? sanitize_text_field( $_POST['zone_id'] ) : Options::get( 'uwb_cf_zone_id', '' );
+        $token   = isset( $_POST['api_token'] ) ? sanitize_text_field( $_POST['api_token'] ) : Options::get( 'uwb_cf_api_token', '' );
 
         $res = \Ultimate_WP_Booster\Engine\CDN\CloudflareAPI::purge_everything( $zone_id, $token );
         if ( is_wp_error( $res ) ) {
@@ -1687,7 +1539,7 @@ class Admin {
             wp_send_json_error( 'CDN credentials are missing or incomplete. Save settings first.' );
         }
 
-        $cache_control = get_option( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' );
+        $cache_control = Options::get( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' );
         $uploads = wp_upload_dir();
         $base_dir = rtrim( str_replace( '\\', '/', $uploads['basedir'] ), '/' );
         $count = 0;
@@ -1791,7 +1643,7 @@ class Admin {
 
         $res = \Ultimate_WP_Booster\Engine\Optimization\Media\ImageOptimizer::optimize_attachment( $attachment_id, array(), true );
 
-        if ( get_option( 'uwb_cdn_distribute_media', 0 ) ) {
+        if ( Options::get( 'uwb_cdn_distribute_media', 0 ) ) {
             $subscriber = new \Ultimate_WP_Booster\Engine\CDN\CDNSubscriber();
             $subscriber->upload_attachment_to_s3( $attachment_id, true );
         }
@@ -1922,20 +1774,20 @@ class Admin {
                 <?php $this->render_toggle_switch( $toggle_key, $toggle_label, $toggle_desc ); ?>
 
                 <?php if ( $toggle_key === 'uwb_cdn_distribute_media' ) : 
-                    $is_active = (bool) get_option( $toggle_key, 1 );
+                    $is_active = (bool) Options::get( $toggle_key, 1 );
                 ?>
                     <!-- CDN Custom Domain CNAME URL specific to Media Library -->
                     <div class="uwb-cdn-media-custom-domain-wrap" style="margin-top:16px; background:#fff; border:1px solid var(--uwb-border); border-radius:10px; padding:16px; <?php echo $is_active ? '' : 'display:none;'; ?>">
                         <div class="uwb-form-group" style="margin-bottom:0;">
                             <label for="uwb_cdn_media_custom_domain" style="font-weight: 700; margin-bottom: 8px; display: block; color: var(--uwb-text); font-size: 13px;">CDN Custom Domain for Media / CNAME URL (Optional)</label>
-                            <input type="url" name="uwb_cdn_media_custom_domain" id="uwb_cdn_media_custom_domain" value="<?php echo esc_attr( get_option( 'uwb_cdn_media_custom_domain', '' ) ); ?>" placeholder="e.g. https://media-cdn.mysite.com (Leave empty to fallback to main CDN CNAME URL)" style="width:100%; padding:10px 14px; border:1px solid var(--uwb-border); border-radius:8px; font-size:13px;" />
+                            <input type="url" name="uwb_cdn_media_custom_domain" id="uwb_cdn_media_custom_domain" value="<?php echo esc_attr( Options::get( 'uwb_cdn_media_custom_domain', '' ) ); ?>" placeholder="e.g. https://media-cdn.mysite.com (Leave empty to fallback to main CDN CNAME URL)" style="width:100%; padding:10px 14px; border:1px solid var(--uwb-border); border-radius:8px; font-size:13px;" />
                             <p class="description" style="margin-top:6px; margin-bottom:0;">Tên miền CDN riêng cho hình ảnh/tập tin trong thư viện Media. Nếu để trống, hệ thống sẽ sử dụng tên miền CDN chung ở tab <strong>[6] CDN Offload Media</strong>.</p>
                         </div>
                     </div>
                 <?php endif; ?>
 
                 <?php if ( ! empty( $events ) && is_array( $events ) ) : 
-                    $is_active = (bool) get_option( $toggle_key, 1 );
+                    $is_active = (bool) Options::get( $toggle_key, 1 );
                 ?>
                     <div class="uwb-cdn-events-wrap" style="margin-top:16px; background:#fff; border:1px solid var(--uwb-border); border-radius:10px; padding:16px; <?php echo $is_active ? '' : 'display:none;'; ?>">
                         <h5 style="margin:0 0 14px 0; font-size:12px; font-weight:700; color:var(--uwb-text); text-transform:uppercase; letter-spacing:0.5px;">Sự kiện tự động đồng bộ S3 CDN (Event Actions)</h5>
@@ -1955,7 +1807,7 @@ class Admin {
                                             ?>
                                                 <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer; color:#334155;">
                                                     <input type="hidden" name="<?php echo esc_attr( $event_key ); ?>" value="0" />
-                                                    <input type="checkbox" name="<?php echo esc_attr( $event_key ); ?>" value="1" <?php checked( get_option( $event_key, $default_val ), 1 ); ?> />
+                                                    <input type="checkbox" name="<?php echo esc_attr( $event_key ); ?>" value="1" <?php checked( Options::get( $event_key, $default_val ), 1 ); ?> />
                                                     <?php echo esc_html( $event_label ); ?>
                                                 </label>
                                             <?php endforeach; ?>
@@ -1964,7 +1816,7 @@ class Admin {
                                 <?php else : ?>
                                     <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; color:#334155;">
                                         <input type="hidden" name="<?php echo esc_attr( $group_label ); ?>" value="0" />
-                                        <input type="checkbox" name="<?php echo esc_attr( $group_label ); ?>" value="1" <?php checked( get_option( $group_label, 1 ), 1 ); ?> />
+                                        <input type="checkbox" name="<?php echo esc_attr( $group_label ); ?>" value="1" <?php checked( Options::get( $group_label, 1 ), 1 ); ?> />
                                         <?php echo esc_html( $group_data ); ?>
                                     </label>
                                 <?php endif; ?>

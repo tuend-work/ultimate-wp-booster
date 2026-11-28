@@ -86,7 +86,7 @@ class Preloader {
             return;
         }
 
-        $enabled = intval( get_option( 'uwb_important_sitemap_enabled', 1 ) );
+        $enabled = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_important_sitemap_enabled', 1 ) );
         if ( ! $enabled ) {
             status_header( 404 );
             nocache_headers();
@@ -95,8 +95,8 @@ class Preloader {
         }
 
         $manual_urls = $this->get_manual_priority_urls();
-        $homepage_urls = intval( get_option( 'uwb_imp_homepage_links', 1 ) ) ? $this->scrape_homepage_links() : array();
-        $taxonomy_urls = intval( get_option( 'uwb_imp_taxonomies_enabled', 1 ) ) ? $this->collect_public_taxonomy_urls() : array();
+        $homepage_urls = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_homepage_links', 1 ) ) ? $this->scrape_homepage_links() : array();
+        $taxonomy_urls = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_taxonomies_enabled', 1 ) ) ? $this->collect_public_taxonomy_urls() : array();
 
         $all_urls = array_values( array_unique( array_merge( $manual_urls, $homepage_urls, $taxonomy_urls ) ) );
 
@@ -116,7 +116,7 @@ class Preloader {
     }
 
     private function get_manual_priority_urls() {
-        $priority_raw = get_option( 'uwb_priority_urls', '' );
+        $priority_raw = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_priority_urls', '' );
         $lines = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", '', $priority_raw ) ) ) );
         $urls = array();
 
@@ -171,7 +171,7 @@ class Preloader {
             '/cart', '/checkout', '/my-account', '/feed', '/trackback',
         );
 
-        $exclusions_raw    = get_option( 'uwb_excluded_urls', '' );
+        $exclusions_raw    = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_excluded_urls', '' );
         $excluded_patterns = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", '', $exclusions_raw ) ) ) );
 
         $urls = array();
@@ -306,7 +306,7 @@ class Preloader {
 
     public function get_crawl_request_args() {
         $is_litespeed = \Ultimate_WP_Booster\Engine\Cache\LiteSpeedEngine::is_litespeed_server();
-        $custom_ua = trim( (string) get_option( 'uwb_preload_user_agent', '' ) );
+        $custom_ua = trim( (string) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_user_agent', '' ) );
 
         if ( ! empty( $custom_ua ) ) {
             $ua = $custom_ua;
@@ -318,7 +318,7 @@ class Preloader {
             'X-Ultimate-WP-Booster-Preload' => '1'
         );
 
-        $custom_headers_raw = get_option( 'uwb_preload_custom_headers', '' );
+        $custom_headers_raw = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_custom_headers', '' );
         if ( ! empty( $custom_headers_raw ) ) {
             $lines = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", '', $custom_headers_raw ) ) ) );
             foreach ( $lines as $line ) {
@@ -330,7 +330,7 @@ class Preloader {
         }
 
         $cookies = array();
-        $custom_cookies_raw = get_option( 'uwb_preload_custom_cookies', '' );
+        $custom_cookies_raw = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_custom_cookies', '' );
         if ( ! empty( $custom_cookies_raw ) ) {
             $lines = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", '', $custom_cookies_raw ) ) ) );
             foreach ( $lines as $line ) {
@@ -344,7 +344,7 @@ class Preloader {
             }
         }
 
-        $timeout = intval( get_option( 'uwb_preload_request_timeout', 30 ) );
+        $timeout = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_request_timeout', 30 ) );
         if ( $timeout < 5 ) $timeout = 5;
 
         $args = array(
@@ -366,8 +366,8 @@ class Preloader {
         $home_url = home_url( '/' );
         $urls[] = $home_url;
 
-        $mode = get_option( 'uwb_imp_taxonomy_mode', 'all' );
-        $selected_terms = get_option( 'uwb_imp_taxonomy_terms', array() );
+        $mode = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_taxonomy_mode', 'all' );
+        $selected_terms = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_taxonomy_terms', array() );
         if ( ! is_array( $selected_terms ) ) {
             $selected_terms = array();
         }
@@ -413,10 +413,10 @@ class Preloader {
         $wpdb->query( "TRUNCATE TABLE {$this->table_name}" );
 
         $sitemap_urls = $this->get_preload_sitemap_urls();
-        $exclusions_raw = get_option( 'uwb_excluded_urls', '' );
+        $exclusions_raw = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_excluded_urls', '' );
         $this->excluded_patterns = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", "", $exclusions_raw ) ) ) );
 
-        $priority_raw = get_option( 'uwb_priority_urls', '' );
+        $priority_raw = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_priority_urls', '' );
         $this->priority_urls = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", "", $priority_raw ) ) ) );
 
         $this->total_inserted = 0;
@@ -436,7 +436,7 @@ class Preloader {
 
         update_option( 'uwb_preload_running', 1 );
         
-        $preload_enabled = intval( get_option( 'uwb_preload_enabled', 0 ) );
+        $preload_enabled = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_enabled', 0 ) );
         if ( $preload_enabled === 1 ) {
             if ( ! wp_next_scheduled( 'uwb_preload_cron_job' ) ) {
                 wp_schedule_event( time(), 'every_minute', 'uwb_preload_cron_job' );
@@ -448,7 +448,7 @@ class Preloader {
     }
 
     private function get_preload_sitemap_urls() {
-        $raw = get_option( 'uwb_preload_sitemap', '' );
+        $raw = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_sitemap', '' );
         if ( empty( $raw ) ) {
             $raw = home_url( '/important-sitemap.xml' ) . "\n" . home_url( '/wp-sitemap.xml' );
         }
@@ -642,7 +642,7 @@ class Preloader {
         global $wpdb;
 
         if ( $batch_size <= 0 ) {
-            $batch_size = intval( get_option( 'uwb_preload_batch_size', 5 ) );
+            $batch_size = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_batch_size', 5 ) );
         }
         $batch_size = max( 1, min( 50, intval( $batch_size ) ) );
 
@@ -668,7 +668,7 @@ class Preloader {
         $processed_count = 0;
         $processed_urls = array();
 
-        $threads = max( 1, min( 16, intval( get_option( 'uwb_preload_threads', 3 ) ) ) );
+        $threads = max( 1, min( 16, intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_threads', 3 ) ) ) );
 
         // If threads > 1 and curl_multi is available, run multi-threaded concurrent requests
         if ( $threads > 1 && function_exists( 'curl_multi_init' ) ) {
@@ -677,7 +677,7 @@ class Preloader {
                 // Server load check
                 if ( function_exists( 'sys_getloadavg' ) ) {
                     $load = sys_getloadavg();
-                    $limit = floatval( get_option( 'uwb_preload_server_load_limit', 1.0 ) );
+                    $limit = floatval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_server_load_limit', 1.0 ) );
                     if ( is_array( $load ) && isset( $load[0] ) && $load[0] > $limit ) {
                         $this->log( 'Server load too high (' . $load[0] . ' > ' . $limit . '). Pausing preloader batch.' );
                         break;
@@ -690,7 +690,7 @@ class Preloader {
                     $processed_count += count( $chunk_processed );
                 }
 
-                $usleep_val = intval( get_option( 'uwb_preload_usleep', 500 ) );
+                $usleep_val = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_usleep', 500 ) );
                 if ( $usleep_val > 0 ) {
                     usleep( min( $usleep_val, 30000000 ) );
                 }
@@ -736,14 +736,14 @@ class Preloader {
                 // Server load check
                 if ( function_exists( 'sys_getloadavg' ) ) {
                     $load = sys_getloadavg();
-                    $limit = floatval( get_option( 'uwb_preload_server_load_limit', 1.0 ) );
+                    $limit = floatval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_server_load_limit', 1.0 ) );
                     if ( is_array( $load ) && isset( $load[0] ) && $load[0] > $limit ) {
                         $this->log( 'Server load too high (' . $load[0] . ' > ' . $limit . '). Pausing preloader batch.' );
                         break;
                     }
                 }
 
-                $usleep_val = intval( get_option( 'uwb_preload_usleep', 500 ) );
+                $usleep_val = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_usleep', 500 ) );
                 if ( $usleep_val > 0 ) {
                     usleep( min( $usleep_val, 30000000 ) );
                 }
@@ -1013,7 +1013,7 @@ class Preloader {
         $total = $wpdb->get_var( "SELECT COUNT(*) FROM {$this->table_name} {$where}" );
         $items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$this->table_name} {$where} ORDER BY priority ASC, id ASC LIMIT %d OFFSET %d", $limit, $offset ) );
 
-        $priority_raw = get_option( 'uwb_priority_urls', '' );
+        $priority_raw = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_priority_urls', '' );
         $priority_lines = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", '', $priority_raw ) ) ) );
 
         $rows = array();
@@ -1096,12 +1096,12 @@ class Preloader {
         $path = wp_parse_url( $item->url, PHP_URL_PATH );
         if ( empty( $path ) ) $path = '/';
 
-        $existing = get_option( 'uwb_excluded_urls', '' );
+        $existing = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_excluded_urls', '' );
         $lines = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", '', $existing ) ) ) );
 
         if ( ! in_array( $path, $lines, true ) ) {
             $lines[] = $path;
-            update_option( 'uwb_excluded_urls', implode( "\n", array_unique( $lines ) ) );
+            \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_excluded_urls', implode( "\n", array_unique( $lines ) ) );
             \Ultimate_WP_Booster\Engine\Cache\CacheManager::write_config_file();
         }
 
@@ -1125,7 +1125,7 @@ class Preloader {
         if ( empty( $path ) ) $path = '/';
         $path = $this->normalize_url_by_permalink_settings( $path );
 
-        $existing = get_option( 'uwb_priority_urls', '' );
+        $existing = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_priority_urls', '' );
         $lines    = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", '', $existing ) ) ) );
 
         $normalized_lines = array();
@@ -1139,7 +1139,7 @@ class Preloader {
 
         if ( in_array( $path, $normalized_lines, true ) ) {
             $normalized_lines = array_diff( $normalized_lines, array( $path ) );
-            update_option( 'uwb_priority_urls', implode( "\n", $normalized_lines ) );
+            \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_priority_urls', implode( "\n", $normalized_lines ) );
 
             $max_priority = $wpdb->get_var( "SELECT MAX(priority) FROM {$this->table_name}" );
             $new_priority = max( 1, intval( $max_priority ) + 1 );
@@ -1150,7 +1150,7 @@ class Preloader {
         } else {
             $normalized_lines[] = $path;
             $updated_urls = implode( "\n", $normalized_lines );
-            update_option( 'uwb_priority_urls', $updated_urls );
+            \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_priority_urls', $updated_urls );
             $wpdb->update( $this->table_name, array( 'priority' => 0 ), array( 'id' => $id ), array( '%d' ), array( '%d' ) );
 
             wp_send_json_success( array( 'message' => "Added {$path} to Important URLs.", 'path' => $path, 'urls' => $updated_urls ) );
@@ -1162,7 +1162,7 @@ class Preloader {
             return;
         }
 
-        $enabled = intval( get_option( 'uwb_preload_links', 0 ) );
+        $enabled = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_links', 0 ) );
         if ( $enabled !== 1 ) {
             return;
         }
@@ -1192,7 +1192,7 @@ class Preloader {
             }
         }
         
-        $exclusions_raw = get_option( 'uwb_excluded_urls', '' );
+        $exclusions_raw = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_excluded_urls', '' );
         $excluded_patterns = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", "", $exclusions_raw ) ) ) );
         
         $all_excludes = array_merge( $wc_exclude, $excluded_patterns );

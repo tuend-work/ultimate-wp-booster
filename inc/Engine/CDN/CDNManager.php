@@ -190,13 +190,13 @@ class CDNManager {
     public static function get_s3_client( $config = array() ) {
         if ( empty( $config ) ) {
             $config = array(
-                'provider'   => get_option( 'uwb_cdn_provider', 'cloudflare_r2' ),
-                'access_key' => get_option( 'uwb_cdn_access_key', '' ),
-                'secret_key' => get_option( 'uwb_cdn_secret_key', '' ),
-                'bucket'     => get_option( 'uwb_cdn_bucket', '' ),
-                'account_id' => get_option( 'uwb_cdn_account_id', '' ),
-                'endpoint'   => get_option( 'uwb_cdn_endpoint', '' ),
-                'region'     => get_option( 'uwb_cdn_region', 'auto' ),
+                'provider'   => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_provider', 'cloudflare_r2' ),
+                'access_key' => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_access_key', '' ),
+                'secret_key' => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_secret_key', '' ),
+                'bucket'     => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_bucket', '' ),
+                'account_id' => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_account_id', '' ),
+                'endpoint'   => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_endpoint', '' ),
+                'region'     => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_region', 'auto' ),
             );
         }
 
@@ -290,16 +290,16 @@ class CDNManager {
         }
 
         $ext        = strtolower( pathinfo( $file_path, PATHINFO_EXTENSION ) );
-        $can_upload = get_option( 'uwb_cdn_auto_upload_combined', 1 );
+        $can_upload = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_auto_upload_combined', 1 );
 
-        if ( 'css' === $ext && ( get_option( 'uwb_cdn_distribute_css', 0 ) || get_option( 'uwb_cdn_file_types_css', 1 ) ) ) {
+        if ( 'css' === $ext && ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_css', 0 ) || \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_file_types_css', 1 ) ) ) {
             $can_upload = true;
         }
-        if ( 'js' === $ext && ( get_option( 'uwb_cdn_distribute_js', 0 ) || get_option( 'uwb_cdn_file_types_js', 1 ) ) ) {
+        if ( 'js' === $ext && ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_js', 0 ) || \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_file_types_js', 1 ) ) ) {
             $can_upload = true;
         }
 
-        if ( ! get_option( 'uwb_cdn_enabled', 0 ) || ! $can_upload ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_enabled', 0 ) || ! $can_upload ) {
             return false;
         }
 
@@ -308,7 +308,7 @@ class CDNManager {
             return false;
         }
 
-        $cache_control = get_option( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' );
+        $cache_control = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' );
         $upload_ok     = $s3_client->put_object( $file_path, $s3_key, '', $cache_control );
 
         if ( $upload_ok ) {
@@ -402,7 +402,7 @@ class CDNManager {
 
     public static function init_db_table() {
         // Không init DB table nếu module CDN bị tắt (bảo vệ kép ngoài Plugin.php)
-        if ( ! get_option( 'uwb_module_cdn_enabled', 1 ) ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_module_cdn_enabled', 1 ) ) {
             return;
         }
         if ( self::$db_table_initialized ) {

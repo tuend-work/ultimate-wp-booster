@@ -2,6 +2,7 @@
 use Ultimate_WP_Booster\Plugin;
 use Ultimate_WP_Booster\Engine\Activation\Activation;
 use Ultimate_WP_Booster\Engine\Deactivation\Deactivation;
+use Ultimate_WP_Booster\Engine\Options\Options;
 
 defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
@@ -17,6 +18,7 @@ if ( ! function_exists( 'uwb_check_upgrade' ) ) {
         $db_version  = get_option( 'uwb_version' );
         $dropin_file = WP_CONTENT_DIR . '/advanced-cache.php';
         if ( $db_version !== UWB_VERSION || ! file_exists( $dropin_file ) ) {
+            Options::migrate_from_legacy();
             Activation::copy_advanced_cache_dropin();
             Activation::copy_object_cache_dropin();
             Activation::toggle_wp_cache( true );
@@ -58,8 +60,8 @@ if ( ! function_exists( 'uwb_add_cron_schedules' ) ) {
 add_action( 'init', 'uwb_init_preload_secret_key', 9 );
 if ( ! function_exists( 'uwb_init_preload_secret_key' ) ) {
     function uwb_init_preload_secret_key() {
-        if ( ! get_option( 'uwb_preload_secret_key' ) ) {
-            update_option( 'uwb_preload_secret_key', wp_generate_password( 24, false, false ) );
+        if ( ! Options::get( 'uwb_preload_secret_key' ) ) {
+            Options::set( 'uwb_preload_secret_key', wp_generate_password( 24, false, false ) );
         }
     }
 }

@@ -59,18 +59,18 @@ class ImageOptimizer {
         }
 
         // Config settings
-        $quality = isset( $override_config['quality'] ) ? intval( $override_config['quality'] ) : intval( get_option( 'uwb_media_opt_quality', 80 ) );
+        $quality = isset( $override_config['quality'] ) ? intval( $override_config['quality'] ) : intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_quality', 80 ) );
         $quality = max( 1, min( 100, $quality ) );
 
-        $format = isset( $override_config['format'] ) ? $override_config['format'] : get_option( 'uwb_media_opt_format', 'original' ); // original, webp, avif
+        $format = isset( $override_config['format'] ) ? $override_config['format'] : \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_format', 'original' ); // original, webp, avif
 
         // Conversion mode checkboxes & migration fallback
-        $db_sidecar     = get_option( 'uwb_media_opt_mode_sidecar', null );
-        $db_overwrite   = get_option( 'uwb_media_opt_mode_overwrite', null );
-        $db_replace_ext = get_option( 'uwb_media_opt_mode_replace_ext', null );
+        $db_sidecar     = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_mode_sidecar', null );
+        $db_overwrite   = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_mode_overwrite', null );
+        $db_replace_ext = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_mode_replace_ext', null );
 
         if ( null === $db_sidecar && null === $db_overwrite && null === $db_replace_ext ) {
-            $old_mode       = get_option( 'uwb_media_opt_mode', 'new_file' );
+            $old_mode       = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_mode', 'new_file' );
             $do_sidecar     = ( 'new_file' === $old_mode );
             $do_overwrite   = ( 'overwrite' === $old_mode );
             $do_replace_ext = ( 'change_extension' === $old_mode );
@@ -153,7 +153,7 @@ class ImageOptimizer {
 
         // 1. Optional backup of original image file to .bak or restore if switching back to original format
         $bak_file = $file . '.bak';
-        if ( get_option( 'uwb_media_opt_backup_bak', 0 ) && ! file_exists( $bak_file ) ) {
+        if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_backup_bak', 0 ) && ! file_exists( $bak_file ) ) {
             @copy( $file, $bak_file );
         }
 
@@ -372,7 +372,7 @@ class ImageOptimizer {
         }
 
         // If CDN offloading is active, re-upload restored original to S3
-        if ( get_option( 'uwb_cdn_distribute_media', 0 ) ) {
+        if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_media', 0 ) ) {
             $s3_client = CDNManager::get_s3_client();
             if ( $s3_client->is_configured() ) {
                 $uploads     = wp_upload_dir();
@@ -381,7 +381,7 @@ class ImageOptimizer {
                 if ( strpos( $file_norm, $base_dir ) === 0 ) {
                     $rel = ltrim( substr( $file_norm, strlen( $base_dir ) ), '/' );
                     $s3_key = 'wp-content/uploads/' . $rel;
-                    $cache_control = get_option( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' );
+                    $cache_control = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' );
                     $res = $s3_client->put_object( $file, $s3_key, '', $cache_control );
                     if ( $res ) {
                         CDNManager::mark_attachment_offloaded( $attachment_id, $s3_key );

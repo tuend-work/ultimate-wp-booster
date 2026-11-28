@@ -70,7 +70,7 @@ class Plugin {
         );
 
         // Cache module — bao gồm Page Cache, Browser Cache purge hooks
-        if ( get_option( 'uwb_module_cache_enabled', 1 ) ) {
+        if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_module_cache_enabled', 1 ) ) {
             $subscribers[] = new \Ultimate_WP_Booster\Engine\Cache\CacheSubscriber();
         }
 
@@ -78,12 +78,12 @@ class Plugin {
         $subscribers[] = new \Ultimate_WP_Booster\Engine\Preload\PreloadSubscriber();
 
         // CDN module — S3 Storage, media offload, CDN URL rewriting
-        if ( get_option( 'uwb_module_cdn_enabled', 1 ) ) {
+        if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_module_cdn_enabled', 1 ) ) {
             $subscribers[] = new \Ultimate_WP_Booster\Engine\CDN\CDNSubscriber();
         }
 
         // Optimizer module — JS/CSS/HTML/Media optimization
-        if ( get_option( 'uwb_module_optimizer_enabled', 1 ) ) {
+        if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_module_optimizer_enabled', 1 ) ) {
             $subscribers[] = new \Ultimate_WP_Booster\Engine\Optimization\GeneralOptimizationSubscriber();
         }
 
@@ -91,7 +91,7 @@ class Plugin {
             $subscribers[] = new \Ultimate_WP_Booster\Engine\Admin\AdminNoticeSubscriber();
         } else {
             // BufferSubscriber chỉ load khi ít nhất 1 optimization module bật
-            if ( get_option( 'uwb_module_optimizer_enabled', 1 ) || get_option( 'uwb_module_cdn_enabled', 1 ) ) {
+            if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_module_optimizer_enabled', 1 ) || \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_module_cdn_enabled', 1 ) ) {
                 $subscribers[] = new BufferSubscriber();
             }
         }

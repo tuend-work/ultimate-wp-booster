@@ -210,7 +210,7 @@ class RuntimeManager {
             'metadata'      => $meta,
             'mu_plugin'     => $mu,
             'rules_json'    => get_option( 'uwb_uro_rules', '[]' ),
-            'analyzer_on'   => (bool) get_option( 'uwb_uro_analyzer_enabled', false ),
+            'analyzer_on'   => (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_uro_analyzer_enabled', false ),
         ] );
     }
 
@@ -243,7 +243,7 @@ class RuntimeManager {
         }
 
         $enable = (bool) ( $_POST['enable'] ?? false );
-        update_option( 'uwb_uro_analyzer_enabled', $enable );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_uro_analyzer_enabled', $enable );
         wp_send_json_success( [ 'analyzer_enabled' => $enable ] );
     }
 

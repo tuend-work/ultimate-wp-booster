@@ -58,7 +58,7 @@ class ViewportScreen {
         $css_raw = isset( $data['critical_css'] ) ? (string) $data['critical_css'] : '';
         $images  = isset( $data['images'] ) && is_array( $data['images'] ) ? $data['images'] : array();
 
-        $optimize_viewport_images = (int) get_option( 'uwb_media_optimize_viewport_images', 1 );
+        $optimize_viewport_images = (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_optimize_viewport_images', 1 );
         if ( ! $optimize_viewport_images ) {
             $images = array();
         }
@@ -85,7 +85,7 @@ class ViewportScreen {
         $updated_count = self::update_static_html_cache_files( $url_hash, $minified_css, $images );
 
         // Compress detected above-the-fold images if enabled
-        if ( ! empty( $images ) && get_option( 'uwb_img_opt_event_viewport', 0 ) ) {
+        if ( ! empty( $images ) && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_viewport', 0 ) ) {
             $home_url = home_url();
             $home_host = wp_parse_url( $home_url, PHP_URL_HOST );
             foreach ( $images as $image_url ) {
@@ -140,7 +140,7 @@ class ViewportScreen {
         // Auto-Generated Critical CSS replacement for placeholder
         $style_replacement = ! empty( $critical_css ) ? '<style id="uwb-critical-css" data-hash="' . $url_hash . '">' . trim( $critical_css ) . '</style>' : '';
 
-        $manual_raw   = get_option( 'uwb_tuning_critical_css', '' );
+        $manual_raw   = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_tuning_critical_css', '' );
         $manual_clean = ! empty( $manual_raw ) ? CriticalCSS::minify_css( CriticalCSS::sanitize_critical_css( $manual_raw ) ) : '';
 
         $placeholder_pattern = '#<style\b[^>]*?id=[\'"]uwb-critical-css[\'"][^>]*?data-hash=[\'"]' . preg_quote( $url_hash, '#' ) . '[\'"][^>]*?>.*?</style>#is';

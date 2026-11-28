@@ -24,16 +24,16 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                         
                                         <!-- Toggle Switch for Important Sitemap Section -->
                                         <label class="uwb-switch" style="position:relative; display:inline-block; width:44px; height:24px;">
-                                            <input type="checkbox" name="uwb_important_sitemap_enabled" id="uwb_important_sitemap_enabled" value="1" <?php checked( get_option( 'uwb_important_sitemap_enabled', 1 ), 1 ); ?> style="opacity:0; width:0; height:0;" onchange="jQuery('#uwb-important-sitemap-wrap').toggle(this.checked);" />
+                                            <input type="checkbox" name="uwb_important_sitemap_enabled" id="uwb_important_sitemap_enabled" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_important_sitemap_enabled', 1 ), 1 ); ?> style="opacity:0; width:0; height:0;" onchange="jQuery('#uwb-important-sitemap-wrap').toggle(this.checked);" />
                                             <span class="uwb-slider round" style="position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:#cbd5e1; transition:.4s; border-radius:24px;"></span>
                                         </label>
                                     </div>
 
-                                    <div id="uwb-important-sitemap-wrap" style="display: <?php echo get_option( 'uwb_important_sitemap_enabled', 1 ) ? 'block' : 'none'; ?>; border-top:1px solid var(--uwb-border); padding-top:20px; margin-top:16px;">
+                                    <div id="uwb-important-sitemap-wrap" style="display: <?php echo \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_important_sitemap_enabled', 1 ) ? 'block' : 'none'; ?>; border-top:1px solid var(--uwb-border); padding-top:20px; margin-top:16px;">
                                         <!-- Checkbox: Homepage links -->
                                         <div class="uwb-form-group" style="margin-bottom:20px;">
                                             <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
-                                                <input type="checkbox" name="uwb_imp_homepage_links" value="1" <?php checked( get_option( 'uwb_imp_homepage_links', 1 ), 1 ); ?> />
+                                                <input type="checkbox" name="uwb_imp_homepage_links" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_homepage_links', 1 ), 1 ); ?> />
                                                 🌐 Toàn bộ link trên trang chủ (Scrape &amp; prioritize all internal links found on Home page)
                                             </label>
                                         </div>
@@ -41,23 +41,23 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                         <!-- Checkbox: Taxonomies -->
                                         <div class="uwb-form-group" style="margin-bottom:20px;">
                                             <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
-                                                <input type="checkbox" name="uwb_imp_taxonomies_enabled" id="uwb_imp_taxonomies_enabled" value="1" <?php checked( get_option( 'uwb_imp_taxonomies_enabled', 1 ), 1 ); ?> onchange="jQuery('#uwb-imp-tax-options-wrap').toggle(this.checked);" />
+                                                <input type="checkbox" name="uwb_imp_taxonomies_enabled" id="uwb_imp_taxonomies_enabled" value="1" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_taxonomies_enabled', 1 ), 1 ); ?> onchange="jQuery('#uwb-imp-tax-options-wrap').toggle(this.checked);" />
                                                 📂 Danh sách các loại Taxonomy (Categories, Tags, Product Categories, Product Tags)
                                             </label>
 
-                                            <div id="uwb-imp-tax-options-wrap" style="display: <?php echo get_option( 'uwb_imp_taxonomies_enabled', 1 ) ? 'block' : 'none'; ?>; margin-left:26px; margin-top:14px; padding-left:16px; border-left:3px solid var(--uwb-primary);">
+                                            <div id="uwb-imp-tax-options-wrap" style="display: <?php echo \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_taxonomies_enabled', 1 ) ? 'block' : 'none'; ?>; margin-left:26px; margin-top:14px; padding-left:16px; border-left:3px solid var(--uwb-primary);">
                                                 <div style="display:flex; gap:20px; margin-bottom:14px;">
                                                     <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; font-size:13px;">
-                                                        <input type="radio" name="uwb_imp_taxonomy_mode" value="all" <?php checked( get_option( 'uwb_imp_taxonomy_mode', 'all' ), 'all' ); ?> onchange="jQuery('#uwb-imp-tax-terms-list').hide();" />
+                                                        <input type="radio" name="uwb_imp_taxonomy_mode" value="all" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_taxonomy_mode', 'all' ), 'all' ); ?> onchange="jQuery('#uwb-imp-tax-terms-list').hide();" />
                                                         All terms (Tất cả taxonomy terms công khai)
                                                     </label>
                                                     <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; font-size:13px;">
-                                                        <input type="radio" name="uwb_imp_taxonomy_mode" value="specific" <?php checked( get_option( 'uwb_imp_taxonomy_mode', 'all' ), 'specific' ); ?> onchange="jQuery('#uwb-imp-tax-terms-list').show();" />
+                                                        <input type="radio" name="uwb_imp_taxonomy_mode" value="specific" <?php checked( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_taxonomy_mode', 'all' ), 'specific' ); ?> onchange="jQuery('#uwb-imp-tax-terms-list').show();" />
                                                         Chọn từng term cụ thể (HOT, NEW, ...)
                                                     </label>
                                                 </div>
 
-                                                <div id="uwb-imp-tax-terms-list" style="display: <?php echo get_option( 'uwb_imp_taxonomy_mode', 'all' ) === 'specific' ? 'block' : 'none'; ?>;">
+                                                <div id="uwb-imp-tax-terms-list" style="display: <?php echo \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_imp_taxonomy_mode', 'all' ) === 'specific' ? 'block' : 'none'; ?>;">
                                                     <?php $this->render_taxonomy_terms_checklist(); ?>
                                                 </div>
                                             </div>

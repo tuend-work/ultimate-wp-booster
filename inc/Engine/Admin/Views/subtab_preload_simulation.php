@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
                                 <div class="uwb-form-group">
                                     <label for="uwb_preload_user_agent">Crawler User-Agent String</label>
-                                    <input type="text" name="uwb_preload_user_agent" id="uwb_preload_user_agent" value="<?php echo esc_attr( get_option( 'uwb_preload_user_agent', 'Ultimate-WP-Booster-Preloader' ) ); ?>" placeholder="Ultimate-WP-Booster-Preloader" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:12px;" />
+                                    <input type="text" name="uwb_preload_user_agent" id="uwb_preload_user_agent" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_user_agent', 'Ultimate-WP-Booster-Preloader' ) ); ?>" placeholder="Ultimate-WP-Booster-Preloader" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:12px;" />
                                     <p class="description">HTTP User-Agent header sent when warming up pages.</p>
                                     <div style="display:flex; gap:8px; margin-top:8px;">
                                         <button type="button" class="uwb-btn-mini" onclick="document.getElementById('uwb_preload_user_agent').value='Ultimate-WP-Booster-Preloader';">Default</button>
@@ -26,13 +26,13 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
 
                                 <div class="uwb-form-group">
                                     <label for="uwb_preload_custom_cookies">Custom HTTP Cookies</label>
-                                    <textarea name="uwb_preload_custom_cookies" id="uwb_preload_custom_cookies" rows="4" placeholder="currency=USD&#10;location=VN&#10;theme=dark"><?php echo esc_textarea( get_option( 'uwb_preload_custom_cookies', '' ) ); ?></textarea>
+                                    <textarea name="uwb_preload_custom_cookies" id="uwb_preload_custom_cookies" rows="4" placeholder="currency=USD&#10;location=VN&#10;theme=dark"><?php echo esc_textarea( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_custom_cookies', '' ) ); ?></textarea>
                                     <p class="description">Specify HTTP cookies to attach to every preloading HTTP request (one per line in <code>cookie_name=cookie_value</code> format). Useful for multi-currency or multi-language sites.</p>
                                 </div>
 
                                 <div class="uwb-form-group">
                                     <label for="uwb_preload_custom_headers">Custom HTTP Headers</label>
-                                    <textarea name="uwb_preload_custom_headers" id="uwb_preload_custom_headers" rows="4" placeholder="Accept-Language: vi-VN,vi;q=0.9&#10;X-Preload-Simulation: 1"><?php echo esc_textarea( get_option( 'uwb_preload_custom_headers', '' ) ); ?></textarea>
+                                    <textarea name="uwb_preload_custom_headers" id="uwb_preload_custom_headers" rows="4" placeholder="Accept-Language: vi-VN,vi;q=0.9&#10;X-Preload-Simulation: 1"><?php echo esc_textarea( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_custom_headers', '' ) ); ?></textarea>
                                     <p class="description">Specify custom HTTP request headers to include during preloading (one per line in <code>Header-Name: Header-Value</code> format).</p>
                                 </div>
                             </div>

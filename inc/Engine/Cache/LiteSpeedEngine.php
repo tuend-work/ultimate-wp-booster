@@ -81,7 +81,7 @@ class LiteSpeedEngine {
             return;
         }
 
-        $cache_logged_in = (int) get_option( 'uwb_cache_logged_in', 0 );
+        $cache_logged_in = (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cache_logged_in', 0 );
         $is_logged_in    = ( function_exists( 'is_user_logged_in' ) && is_user_logged_in() );
 
         if ( ! $is_logged_in && ! empty( $_COOKIE ) ) {
@@ -104,7 +104,7 @@ class LiteSpeedEngine {
             header( 'Cache-Control: no-cache, no-store, must-revalidate, max-age=0' );
         } else {
             if ( $is_logged_in && $cache_logged_in === 2 ) {
-                $user_lifespan = intval( get_option( 'uwb_cache_logged_in_lifespan', 10 ) ) * 60;
+                $user_lifespan = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cache_logged_in_lifespan', 10 ) ) * 60;
                 header( 'X-LiteSpeed-Cache-Control: private, max-age=' . intval( $user_lifespan ) );
                 header( 'X-LiteSpeed-Vary: cookie=uwb_logged_in' );
             } else {
@@ -124,7 +124,7 @@ class LiteSpeedEngine {
             return false;
         }
 
-        return (bool) get_option( 'uwb_litespeed_server_only_cache', 1 );
+        return (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_litespeed_server_only_cache', 1 );
     }
 
     /**

@@ -47,7 +47,7 @@ function uwb_wp_rocket_compatibility_notices() {
     }
 
     // 3. Settings Import Prompt
-    if ( get_option( 'uwb_show_rocket_import_prompt' ) == 1 ) {
+    if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_show_rocket_import_prompt' ) == 1 ) {
         $import_url = wp_nonce_url( admin_url( 'admin-post.php?action=uwb_import_rocket_settings' ), 'uwb_import_rocket_action' );
         $dismiss_url = wp_nonce_url( admin_url( 'admin-post.php?action=uwb_dismiss_rocket_import' ), 'uwb_dismiss_rocket_action' );
         ?>
@@ -76,7 +76,7 @@ function uwb_handle_import_rocket_settings() {
     // Perform import
     uwb_import_wp_rocket_settings();
     
-    delete_option( 'uwb_show_rocket_import_prompt' );
+    \Ultimate_WP_Booster\Engine\Options\Options::delete( 'uwb_show_rocket_import_prompt' );
     
     wp_safe_redirect( admin_url( 'admin.php?page=ultimate-wp-booster&uwb_rocket_imported=1' ) );
     exit;
@@ -89,7 +89,7 @@ function uwb_handle_dismiss_rocket_import() {
     }
     check_admin_referer( 'uwb_dismiss_rocket_action' );
     
-    delete_option( 'uwb_show_rocket_import_prompt' );
+    \Ultimate_WP_Booster\Engine\Options\Options::delete( 'uwb_show_rocket_import_prompt' );
     
     wp_safe_redirect( admin_url( 'admin.php?page=ultimate-wp-booster' ) );
     exit;
@@ -106,58 +106,58 @@ function uwb_import_wp_rocket_settings() {
 
     // Mapping: cache_logged_user => uwb_cache_logged_in
     if ( isset( $rocket_settings['cache_logged_user'] ) ) {
-        update_option( 'uwb_cache_logged_in', intval( $rocket_settings['cache_logged_user'] ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_cache_logged_in', intval( $rocket_settings['cache_logged_user'] ) );
     }
 
     // Mapping: purge_cron_interval => uwb_cache_lifespan (WP Rocket stores in hours/seconds, convert to minutes)
     if ( isset( $rocket_settings['purge_cron_interval'] ) ) {
         $interval_seconds = intval( $rocket_settings['purge_cron_interval'] );
-        update_option( 'uwb_cache_lifespan', round( $interval_seconds / 60 ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_cache_lifespan', round( $interval_seconds / 60 ) );
     }
 
     // Mapping: cache_reject_uri => uwb_excluded_urls
     if ( isset( $rocket_settings['cache_reject_uri'] ) && is_array( $rocket_settings['cache_reject_uri'] ) ) {
-        update_option( 'uwb_excluded_urls', implode( "\n", array_map( 'trim', $rocket_settings['cache_reject_uri'] ) ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_excluded_urls', implode( "\n", array_map( 'trim', $rocket_settings['cache_reject_uri'] ) ) );
     }
 
     // Mapping: cache_reject_cookies => uwb_exclude_cookies
     if ( isset( $rocket_settings['cache_reject_cookies'] ) && is_array( $rocket_settings['cache_reject_cookies'] ) ) {
-        update_option( 'uwb_exclude_cookies', implode( "\n", array_map( 'trim', $rocket_settings['cache_reject_cookies'] ) ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_exclude_cookies', implode( "\n", array_map( 'trim', $rocket_settings['cache_reject_cookies'] ) ) );
     }
 
     // Mapping: cache_reject_ua => uwb_exclude_user_agents
     if ( isset( $rocket_settings['cache_reject_ua'] ) && is_array( $rocket_settings['cache_reject_ua'] ) ) {
-        update_option( 'uwb_exclude_user_agents', implode( "\n", array_map( 'trim', $rocket_settings['cache_reject_ua'] ) ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_exclude_user_agents', implode( "\n", array_map( 'trim', $rocket_settings['cache_reject_ua'] ) ) );
     }
 
     // Mapping: cache_query_strings => uwb_cache_query_strings
     if ( isset( $rocket_settings['cache_query_strings'] ) && is_array( $rocket_settings['cache_query_strings'] ) ) {
-        update_option( 'uwb_cache_query_strings', implode( "\n", array_map( 'trim', $rocket_settings['cache_query_strings'] ) ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_cache_query_strings', implode( "\n", array_map( 'trim', $rocket_settings['cache_query_strings'] ) ) );
     }
 
     // Mapping: minify_css => uwb_css_minify
     if ( isset( $rocket_settings['minify_css'] ) ) {
-        update_option( 'uwb_css_minify', intval( $rocket_settings['minify_css'] ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_css_minify', intval( $rocket_settings['minify_css'] ) );
     }
 
     // Mapping: minify_js => uwb_js_minify
     if ( isset( $rocket_settings['minify_js'] ) ) {
-        update_option( 'uwb_js_minify', intval( $rocket_settings['minify_js'] ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_js_minify', intval( $rocket_settings['minify_js'] ) );
     }
 
     // Mapping: lazyload => uwb_media_lazy_load_images
     if ( isset( $rocket_settings['lazyload'] ) ) {
-        update_option( 'uwb_media_lazy_load_images', intval( $rocket_settings['lazyload'] ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_media_lazy_load_images', intval( $rocket_settings['lazyload'] ) );
     }
 
     // Mapping: lazyload_iframes => uwb_media_lazy_load_iframes
     if ( isset( $rocket_settings['lazyload_iframes'] ) ) {
-        update_option( 'uwb_media_lazy_load_iframes', intval( $rocket_settings['lazyload_iframes'] ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_media_lazy_load_iframes', intval( $rocket_settings['lazyload_iframes'] ) );
     }
 
     // Mapping: defer_js => uwb_js_load_defer
     if ( isset( $rocket_settings['defer_js'] ) ) {
-        update_option( 'uwb_js_load_defer', intval( $rocket_settings['defer_js'] ) );
+        \Ultimate_WP_Booster\Engine\Options\Options::set( 'uwb_js_load_defer', intval( $rocket_settings['defer_js'] ) );
     }
 
     // Regenerate config files
@@ -217,7 +217,7 @@ if ( ! function_exists( 'get_rocket_option' ) ) {
         );
 
         if ( isset( $mapping[ $option ] ) ) {
-            $val = get_option( $mapping[ $option ], $default );
+            $val = \Ultimate_WP_Booster\Engine\Options\Options::get( $mapping[ $option ], $default );
             if ( $mapping[ $option ] === 'uwb_cache_lifespan' ) {
                 return intval( $val ) * 60; // Convert minutes back to seconds for WP Rocket
             }

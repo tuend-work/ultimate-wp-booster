@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     <?php $this->render_submodule_header( 'uwb_module_js_enabled', 'JS Optimization Settings', '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>' ); ?>
                                     <h4 style="margin: 0 0 16px 0; font-size: 14px; font-weight: 700; color: var(--uwb-text); border-bottom: 1px solid var(--uwb-border); padding-bottom: 8px;">Minification &amp; Combination</h4>
                                     <?php
-                                    $delay_js_on = (bool) get_option( 'uwb_delay_js', 0 );
+                                    $delay_js_on = (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_delay_js', 0 );
                                     $this->render_toggle_switch( 'uwb_js_minify', 'JS Minify', 'Minify JS files and inline JS code.' );
                                     $this->render_toggle_switch( 'uwb_js_combine', 'JS Combine', 'Combine JavaScript files into a single cached file to reduce HTTP requests.', $delay_js_on );
                                     if ( $delay_js_on ) : ?>
@@ -42,7 +42,7 @@ js-(before|after)
                                         'Delay JS Exclusions',
                                         "jquery.js\njquery.min.js\njquery-migrate.min.js\nga.js\ngtm.js",
                                         'One pattern per line. Scripts matching these patterns will NOT be delayed.',
-                                        ! intval( get_option( 'uwb_delay_js', 0 ) )
+                                        ! intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_delay_js', 0 ) )
                                     );
 
                                     $this->render_cdn_distribution_card(

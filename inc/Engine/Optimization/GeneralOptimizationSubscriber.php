@@ -20,7 +20,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
 
     public function run_general_optimizations() {
         // 1. Disable Emojis
-        if ( (int) get_option( 'uwb_general_disable_emojis', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_emojis', 0 ) === 1 ) {
             remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
             remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
             remove_action( 'wp_print_styles', 'print_emoji_styles' );
@@ -41,7 +41,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 2. Disable Dashicons
-        if ( (int) get_option( 'uwb_general_disable_dashicons', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_dashicons', 0 ) === 1 ) {
             add_action( 'wp_enqueue_scripts', function() {
                 if ( ! is_user_logged_in() ) {
                     wp_dequeue_style( 'dashicons' );
@@ -51,7 +51,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 3. Disable Embeds
-        if ( (int) get_option( 'uwb_general_disable_embeds', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_embeds', 0 ) === 1 ) {
             global $wp;
             if ( isset( $wp->public_query_vars ) && is_array( $wp->public_query_vars ) ) {
                 $wp->public_query_vars = array_diff( $wp->public_query_vars, array( 'embed' ) );
@@ -76,14 +76,14 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 4. Disable XML-RPC
-        if ( (int) get_option( 'uwb_general_disable_xmlrpc', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_xmlrpc', 0 ) === 1 ) {
             add_filter( 'xmlrpc_enabled', '__return_false' );
             add_filter( 'xmlrpc_methods', '__return_empty_array' );
             remove_action( 'wp_head', 'rsd_link' );
         }
 
         // 5. Remove jQuery Migrate
-        if ( (int) get_option( 'uwb_general_remove_jquery_migrate', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_remove_jquery_migrate', 0 ) === 1 ) {
             add_action( 'wp_default_scripts', function( $scripts ) {
                 if ( ! is_admin() && isset( $scripts->registered['jquery'] ) ) {
                     $jquery_dependencies = $scripts->registered['jquery']->deps;
@@ -93,7 +93,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 6. Hide WP Version
-        if ( (int) get_option( 'uwb_general_hide_wp_version', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_hide_wp_version', 0 ) === 1 ) {
             add_filter( 'the_generator', '__return_empty_string' );
             $remove_ver = function( $src ) {
                 if ( strpos( $src, 'ver=' . get_bloginfo( 'version' ) ) ) {
@@ -106,23 +106,23 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 7. Remove wlwmanifest Link
-        if ( (int) get_option( 'uwb_general_remove_wlwmanifest', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_remove_wlwmanifest', 0 ) === 1 ) {
             remove_action( 'wp_head', 'wlwmanifest_link' );
         }
 
         // 8. Remove RSD Link
-        if ( (int) get_option( 'uwb_general_remove_rsd', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_remove_rsd', 0 ) === 1 ) {
             remove_action( 'wp_head', 'rsd_link' );
         }
 
         // 9. Remove Shortlink
-        if ( (int) get_option( 'uwb_general_remove_shortlink', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_remove_shortlink', 0 ) === 1 ) {
             remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
             remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
         }
 
         // 10. Disable RSS Feeds
-        if ( (int) get_option( 'uwb_general_disable_rss_feeds', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_rss_feeds', 0 ) === 1 ) {
             $feed_callback = function() {
                 wp_die( __( 'Feeds have been disabled.' ) );
             };
@@ -136,13 +136,13 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 11. Remove RSS Feed Links
-        if ( (int) get_option( 'uwb_general_remove_rss_feed_links', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_remove_rss_feed_links', 0 ) === 1 ) {
             remove_action( 'wp_head', 'feed_links', 2 );
             remove_action( 'wp_head', 'feed_links_extra', 3 );
         }
 
         // 12. Disable Self Pingbacks
-        if ( (int) get_option( 'uwb_general_disable_self_pingbacks', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_self_pingbacks', 0 ) === 1 ) {
             add_action( 'pre_ping', function( &$links ) {
                 $home = get_option( 'home' );
                 if ( is_array( $links ) ) {
@@ -156,7 +156,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 13. Disable REST API
-        $rest_mode = get_option( 'uwb_general_disable_rest_api', 'default' );
+        $rest_mode = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_rest_api', 'default' );
         if ( $rest_mode !== 'default' ) {
             add_filter( 'rest_authentication_errors', function( $errors ) use ( $rest_mode ) {
                 if ( ! empty( $errors ) ) {
@@ -173,13 +173,13 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 14. Remove REST API Links
-        if ( (int) get_option( 'uwb_general_remove_rest_api_links', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_remove_rest_api_links', 0 ) === 1 ) {
             remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
             remove_action( 'template_redirect', 'rest_output_link_header', 11 );
         }
 
         // 15. Disable Google Maps
-        if ( (int) get_option( 'uwb_general_disable_google_maps', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_google_maps', 0 ) === 1 ) {
             add_action( 'wp_enqueue_scripts', function() {
                 wp_dequeue_script( 'google-maps' );
                 wp_dequeue_script( 'google-maps-api' );
@@ -187,21 +187,21 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 16. Disable Password Strength Meter
-        if ( (int) get_option( 'uwb_general_disable_password_strength_meter', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_password_strength_meter', 0 ) === 1 ) {
             add_action( 'wp_print_scripts', function() {
                 wp_dequeue_script( 'wc-password-strength-meter' );
             }, 100 );
         }
 
         // 17. Disable Comments
-        if ( (int) get_option( 'uwb_general_disable_comments', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_comments', 0 ) === 1 ) {
             add_filter( 'comments_open', '__return_false', 20, 2 );
             add_filter( 'pings_open', '__return_false', 20, 2 );
             add_filter( 'comments_array', '__return_empty_array', 10, 2 );
         }
 
         // 18. Remove Comment URLs
-        if ( (int) get_option( 'uwb_general_remove_comment_urls', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_remove_comment_urls', 0 ) === 1 ) {
             add_filter( 'comment_form_default_fields', function( $fields ) {
                 if ( isset( $fields['url'] ) ) {
                     unset( $fields['url'] );
@@ -211,7 +211,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 19. Add Blank Favicon (Only if site has no site icon or favicon configured)
-        if ( (int) get_option( 'uwb_general_add_blank_favicon', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_add_blank_favicon', 0 ) === 1 ) {
             add_action( 'wp_head', function() {
                 if ( function_exists( 'has_site_icon' ) && has_site_icon() ) {
                     return;
@@ -224,14 +224,14 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 20. Remove Global Styles
-        if ( (int) get_option( 'uwb_general_remove_global_styles', 0 ) === 1 ) {
+        if ( (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_remove_global_styles', 0 ) === 1 ) {
             add_action( 'wp_enqueue_scripts', function() {
                 wp_dequeue_style( 'global-styles' );
             }, 100 );
         }
 
         // 21. Disable Heartbeat
-        $hb_mode = get_option( 'uwb_general_disable_heartbeat', 'default' );
+        $hb_mode = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_disable_heartbeat', 'default' );
         if ( $hb_mode === 'disable_all' ) {
             add_action( 'init', function() {
                 wp_deregister_script( 'heartbeat' );
@@ -246,7 +246,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 22. Heartbeat Frequency
-        $hb_freq = get_option( 'uwb_general_heartbeat_frequency', 'default' );
+        $hb_freq = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_heartbeat_frequency', 'default' );
         if ( $hb_freq !== 'default' ) {
             add_filter( 'heartbeat_settings', function( $settings ) use ( $hb_freq ) {
                 $settings['interval'] = intval( $hb_freq );
@@ -255,7 +255,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 23. Limit Post Revisions
-        $revisions_limit = get_option( 'uwb_general_limit_post_revisions', 'default' );
+        $revisions_limit = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_limit_post_revisions', 'default' );
         if ( $revisions_limit !== 'default' ) {
             add_filter( 'wp_revisions_to_keep', function( $num, $post ) use ( $revisions_limit ) {
                 if ( $revisions_limit === 'disable' ) {
@@ -266,7 +266,7 @@ class GeneralOptimizationSubscriber implements Subscriber_Interface {
         }
 
         // 24. Autosave Interval
-        $autosave = get_option( 'uwb_general_autosave_interval', 'default' );
+        $autosave = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_general_autosave_interval', 'default' );
         if ( $autosave !== 'default' ) {
             add_filter( 'autosave_interval', function() use ( $autosave ) {
                 return intval( $autosave );

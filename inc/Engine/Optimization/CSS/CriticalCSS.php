@@ -21,7 +21,7 @@ class CriticalCSS {
             return $html;
         }
 
-        $enabled = (int) get_option( 'uwb_auto_critical_css', 1 );
+        $enabled = (int) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_auto_critical_css', 1 );
         if ( ! $enabled && empty( $manual_css ) ) {
             return $html;
         }

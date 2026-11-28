@@ -358,7 +358,7 @@ class JS {
         $parsed = parse_url( $url );
         $path   = isset( $parsed['path'] ) ? $parsed['path'] : '';
 
-        $cdn_domain = get_option( 'uwb_cdn_domain', '' );
+        $cdn_domain = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_domain', '' );
         $cdn_host   = '';
         if ( ! empty( $cdn_domain ) ) {
             $cdn_host = parse_url( ( strpos( $cdn_domain, 'http' ) === 0 ? '' : 'https://' ) . $cdn_domain, PHP_URL_HOST );

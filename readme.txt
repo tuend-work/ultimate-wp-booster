@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.24
+Stable tag: 5.4.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,10 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.25 =
+* Perf: Consolidate plugin settings into a single autoloaded `uwb_settings` record via `Options` manager (`Options::get/set/set_many/delete`), eliminating 180+ per-option `SELECT` queries per request.
+* Feat: Add automatic one-time legacy `uwb_*` option migration on activation/upgrade and batch `options.php` settings saves into a single DB write.
 
 = 5.4.24 =
 * Fix: Prevent infinite recursion and 2GB memory exhaustion in RuntimeOptimizer Analyzer when profiling hooks (remove raw DB query inside `get_plugin_from_filepath`, add re-entrancy guard in `record_callback_time_with_hook`, skip wrapping `all`/`query` hooks, and cap callback cache).

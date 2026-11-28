@@ -168,9 +168,9 @@ class Optimizer {
         }
 
         // 5.5. Lazy Load HTML Elements
-        $lazy_elem_enabled = isset( $config['html_lazy_load_elements_enabled'] ) ? $config['html_lazy_load_elements_enabled'] : get_option( 'uwb_html_lazy_load_elements_enabled', 0 );
-        $lazy_elem_selectors = isset( $config['html_lazy_load_elements'] ) ? $config['html_lazy_load_elements'] : get_option( 'uwb_html_lazy_load_elements', '' );
-        $lazy_elem_excludes = isset( $config['html_lazy_load_elements_excludes'] ) ? $config['html_lazy_load_elements_excludes'] : get_option( 'uwb_html_lazy_load_elements_excludes', '' );
+        $lazy_elem_enabled = isset( $config['html_lazy_load_elements_enabled'] ) ? $config['html_lazy_load_elements_enabled'] : \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_html_lazy_load_elements_enabled', 0 );
+        $lazy_elem_selectors = isset( $config['html_lazy_load_elements'] ) ? $config['html_lazy_load_elements'] : \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_html_lazy_load_elements', '' );
+        $lazy_elem_excludes = isset( $config['html_lazy_load_elements_excludes'] ) ? $config['html_lazy_load_elements_excludes'] : \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_html_lazy_load_elements_excludes', '' );
 
         if ( ! empty( $lazy_elem_enabled ) && ! empty( $lazy_elem_selectors ) ) {
             $html = LazyElements::process( $html, $lazy_elem_selectors, $lazy_elem_excludes, $debug_logs );
@@ -254,9 +254,9 @@ class Optimizer {
 
         // 11.2. Fix Flatsome Webpack publicPath for chunk.slider.js and dynamic chunks
         if ( stripos( $html, 'flatsomeVars' ) !== false && stripos( $html, 'assets_url' ) === false ) {
-            $cdn_domain = get_option( 'uwb_cdn_domain', '' );
+            $cdn_domain = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_domain', '' );
             $flatsome_assets_url = content_url( '/themes/flatsome/assets/js/' );
-            if ( ! empty( $cdn_domain ) && get_option( 'uwb_cdn_enabled', 0 ) ) {
+            if ( ! empty( $cdn_domain ) && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_enabled', 0 ) ) {
                 $cdn_domain_clean = rtrim( $cdn_domain, '/' );
                 if ( strpos( $cdn_domain_clean, 'http://' ) !== 0 && strpos( $cdn_domain_clean, 'https://' ) !== 0 ) {
                     $cdn_domain_clean = 'https://' . $cdn_domain_clean;
@@ -514,9 +514,9 @@ class Optimizer {
         $css_excludes = array();
 
         // 1. Collect JS Exclusions from Minify/Combine, Defer, and Delay
-        $raw_js_combine = ! empty( $config['tuning_js_excludes'] ) ? $config['tuning_js_excludes'] : ( function_exists( 'get_option' ) ? get_option( 'uwb_tuning_js_excludes', '' ) : '' );
+        $raw_js_combine = ! empty( $config['tuning_js_excludes'] ) ? $config['tuning_js_excludes'] : ( function_exists( 'get_option' ) ? \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_tuning_js_excludes', '' ) : '' );
         $raw_js_defer   = ! empty( $config['tuning_js_defer_excludes'] ) ? $config['tuning_js_defer_excludes'] : '';
-        $raw_js_delay   = ! empty( $config['delay_js_exclusions'] ) ? $config['delay_js_exclusions'] : ( function_exists( 'get_option' ) ? get_option( 'uwb_delay_js_exclusions', '' ) : '' );
+        $raw_js_delay   = ! empty( $config['delay_js_exclusions'] ) ? $config['delay_js_exclusions'] : ( function_exists( 'get_option' ) ? \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_delay_js_exclusions', '' ) : '' );
 
         foreach ( array( $raw_js_combine, $raw_js_defer, $raw_js_delay ) as $raw ) {
             if ( ! empty( $raw ) ) {
@@ -526,7 +526,7 @@ class Optimizer {
         }
 
         // 2. Collect CSS Exclusions
-        $raw_css = ! empty( $config['tuning_css_excludes'] ) ? $config['tuning_css_excludes'] : ( function_exists( 'get_option' ) ? get_option( 'uwb_tuning_css_excludes', '' ) : '' );
+        $raw_css = ! empty( $config['tuning_css_excludes'] ) ? $config['tuning_css_excludes'] : ( function_exists( 'get_option' ) ? \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_tuning_css_excludes', '' ) : '' );
         if ( ! empty( $raw_css ) ) {
             $lines = array_filter( array_map( 'trim', explode( "\n", str_replace( "\r", "", (string) $raw_css ) ) ) );
             $css_excludes = array_merge( $css_excludes, $lines );

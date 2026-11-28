@@ -40,12 +40,12 @@ class CDNSubscriber implements Subscriber_Interface {
     // $force = false → skip if already offloaded flag is set
     // -------------------------------------------------------------------------
     public function upload_attachment_to_s3( $attachment_id, $force = false ) {
-        if ( ! get_option( 'uwb_cdn_distribute_media', 0 ) ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_media', 0 ) ) {
             return false;
         }
 
         // Auto optimize & convert image if enabled
-        if ( get_option( 'uwb_media_opt_enabled', 0 ) && get_option( 'uwb_img_opt_event_upload', 1 ) ) {
+        if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_enabled', 0 ) && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_upload', 1 ) ) {
             \Ultimate_WP_Booster\Engine\Optimization\Media\ImageOptimizer::optimize_attachment( $attachment_id, array(), false );
         }
 
@@ -74,7 +74,7 @@ class CDNSubscriber implements Subscriber_Interface {
 
         $relative_path  = ltrim( substr( $file_norm, strlen( $base_dir ) ), '/' );
         $s3_key         = 'wp-content/uploads/' . $relative_path;
-        $cache_control  = get_option( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' );
+        $cache_control  = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' );
 
         // Upload main file
         $res = $s3_client->put_object( $file, $s3_key, '', $cache_control );
@@ -132,7 +132,7 @@ class CDNSubscriber implements Subscriber_Interface {
         }
 
         // Optional: Delete local file after successful offload
-        if ( $res && get_option( 'uwb_cdn_delete_local', 0 ) ) {
+        if ( $res && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_delete_local', 0 ) ) {
             @unlink( $file );
             if ( ! empty( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
                 $dir = dirname( $file );
@@ -154,7 +154,7 @@ class CDNSubscriber implements Subscriber_Interface {
     // Behaviour: upload only if NOT already on S3 (first-time offload)
     // -------------------------------------------------------------------------
     public function on_add_attachment( $attachment_id ) {
-        if ( ! get_option( 'uwb_cdn_auto_upload_attachment', 0 ) ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_auto_upload_attachment', 0 ) ) {
             return;
         }
         // $force = false: skip if already uploaded
@@ -167,11 +167,11 @@ class CDNSubscriber implements Subscriber_Interface {
     // Behaviour: always re-upload (file may have changed)
     // -------------------------------------------------------------------------
     public function on_edit_attachment( $attachment_id ) {
-        if ( get_option( 'uwb_media_opt_enabled', 0 ) && get_option( 'uwb_img_opt_event_edit', 0 ) ) {
+        if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_enabled', 0 ) && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_edit', 0 ) ) {
             \Ultimate_WP_Booster\Engine\Optimization\Media\ImageOptimizer::optimize_attachment( $attachment_id, array(), true );
         }
 
-        if ( ! get_option( 'uwb_cdn_auto_update_attachment', 0 ) ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_auto_update_attachment', 0 ) ) {
             return;
         }
         // $force = true: file was edited → always re-upload even if flag exists
@@ -179,14 +179,14 @@ class CDNSubscriber implements Subscriber_Interface {
     }
 
     public function on_generate_attachment_metadata( $metadata, $attachment_id ) {
-        if ( get_option( 'uwb_media_opt_enabled', 0 ) && get_option( 'uwb_img_opt_event_upload', 1 ) ) {
+        if ( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_enabled', 0 ) && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_upload', 1 ) ) {
             \Ultimate_WP_Booster\Engine\Optimization\Media\ImageOptimizer::optimize_attachment( $attachment_id, array(), false );
         }
         return $metadata;
     }
 
     public function filter_attachment_metadata( $data, $post_id ) {
-        if ( ! self::$is_optimizing && get_option( 'uwb_media_opt_enabled', 0 ) && get_option( 'uwb_img_opt_event_get_url', 0 ) ) {
+        if ( ! self::$is_optimizing && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_enabled', 0 ) && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_get_url', 0 ) ) {
             if ( ! get_post_meta( $post_id, '_uwb_img_compress_status', true ) ) {
                 self::$is_optimizing = true;
                 \Ultimate_WP_Booster\Engine\Optimization\Media\ImageOptimizer::optimize_attachment( $post_id, array(), false );
@@ -205,36 +205,36 @@ class CDNSubscriber implements Subscriber_Interface {
     // Behaviour B: if NOT on S3 yet → upload first, then rewrite URL
     // -------------------------------------------------------------------------
     public function filter_attachment_url( $url, $post_id ) {
-        if ( defined( 'WP_DEBUG' ) && WP_DEBUG && intval( get_option( 'uwb_debug_mode', 0 ) ) === 1 ) {
+        if ( defined( 'WP_DEBUG' ) && WP_DEBUG && intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_debug_mode', 0 ) ) === 1 ) {
             error_log( sprintf( 'UWB CDN Trace - Input URL: %s | Post ID: %d | Distribute: %s | AutoRewrite: %s | CustomDomainOption: %s',
                 $url,
                 $post_id,
-                get_option( 'uwb_cdn_distribute_media', 0 ),
-                get_option( 'uwb_cdn_auto_rewrite_attachment_url', 0 ),
-                get_option( 'uwb_cdn_custom_domain', '' )
+                \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_media', 0 ),
+                \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_auto_rewrite_attachment_url', 0 ),
+                \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_custom_domain', '' )
             ) );
         }
-        if ( ! self::$is_optimizing && get_option( 'uwb_media_opt_enabled', 0 ) && get_option( 'uwb_img_opt_event_get_url', 0 ) ) {
+        if ( ! self::$is_optimizing && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_media_opt_enabled', 0 ) && \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_img_opt_event_get_url', 0 ) ) {
             if ( ! get_post_meta( $post_id, '_uwb_img_compress_status', true ) ) {
                 self::$is_optimizing = true;
                 \Ultimate_WP_Booster\Engine\Optimization\Media\ImageOptimizer::optimize_attachment( $post_id, array(), false );
                 self::$is_optimizing = false;
             }
         }
-        if ( ! get_option( 'uwb_cdn_distribute_media', 0 ) ) {
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG && intval( get_option( 'uwb_debug_mode', 0 ) ) === 1 ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_media', 0 ) ) {
+            if ( defined( 'WP_DEBUG' ) && WP_DEBUG && intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_debug_mode', 0 ) ) === 1 ) {
                 error_log( 'UWB CDN Trace - Bypassed because uwb_cdn_distribute_media is disabled.' );
             }
             return $url;
         }
 
 
-        $cdn_domain = get_option( 'uwb_cdn_media_custom_domain', '' );
+        $cdn_domain = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_media_custom_domain', '' );
         if ( empty( $cdn_domain ) ) {
-            $cdn_domain = get_option( 'uwb_cdn_custom_domain', '' );
+            $cdn_domain = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_custom_domain', '' );
         }
         if ( empty( $cdn_domain ) ) {
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG && intval( get_option( 'uwb_debug_mode', 0 ) ) === 1 ) {
+            if ( defined( 'WP_DEBUG' ) && WP_DEBUG && intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_debug_mode', 0 ) ) === 1 ) {
                 error_log( 'UWB CDN Trace - Bypassed because uwb_cdn_custom_domain is empty.' );
             }
             return $url;
@@ -266,21 +266,21 @@ class CDNSubscriber implements Subscriber_Interface {
             }
         }
 
-        if ( defined( 'WP_DEBUG' ) && WP_DEBUG && intval( get_option( 'uwb_debug_mode', 0 ) ) === 1 ) {
+        if ( defined( 'WP_DEBUG' ) && WP_DEBUG && intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_debug_mode', 0 ) ) === 1 ) {
             error_log( 'UWB CDN Trace - Output URL: ' . $output_url );
         }
         return $output_url;
     }
 
     public function filter_attachment_srcset( $sources, $size_array, $image_src, $image_meta, $attachment_id ) {
-        if ( ! get_option( 'uwb_cdn_distribute_media', 0 ) ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_media', 0 ) ) {
             return $sources;
         }
 
 
-        $cdn_domain = get_option( 'uwb_cdn_media_custom_domain', '' );
+        $cdn_domain = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_media_custom_domain', '' );
         if ( empty( $cdn_domain ) ) {
-            $cdn_domain = get_option( 'uwb_cdn_custom_domain', '' );
+            $cdn_domain = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_custom_domain', '' );
         }
         if ( empty( $cdn_domain ) || ! is_array( $sources ) ) {
             return $sources;
@@ -314,14 +314,14 @@ class CDNSubscriber implements Subscriber_Interface {
     }
 
     public function filter_attachment_image_src( $image, $attachment_id, $size, $icon ) {
-        if ( ! get_option( 'uwb_cdn_distribute_media', 0 ) ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_media', 0 ) ) {
             return $image;
         }
 
 
-        $cdn_domain = get_option( 'uwb_cdn_media_custom_domain', '' );
+        $cdn_domain = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_media_custom_domain', '' );
         if ( empty( $cdn_domain ) ) {
-            $cdn_domain = get_option( 'uwb_cdn_custom_domain', '' );
+            $cdn_domain = \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_custom_domain', '' );
         }
         if ( empty( $cdn_domain ) || ! is_array( $image ) || empty( $image[0] ) ) {
             return $image;
@@ -354,10 +354,10 @@ class CDNSubscriber implements Subscriber_Interface {
     // Delete attachment: remove from S3 + clear flag
     // -------------------------------------------------------------------------
     public function on_delete_attachment( $attachment_id ) {
-        if ( ! get_option( 'uwb_cdn_distribute_media', 0 ) ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_distribute_media', 0 ) ) {
             return;
         }
-        if ( ! get_option( 'uwb_cdn_auto_delete_attachment', 0 ) ) {
+        if ( ! \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_auto_delete_attachment', 0 ) ) {
             return;
         }
 
@@ -428,10 +428,10 @@ class CDNSubscriber implements Subscriber_Interface {
             'uwb_webp'           => ( 'converted' === get_post_meta( $post_id, '_uwb_img_convert_webp_status', true ) ),
             'uwb_avif'           => ( 'converted' === get_post_meta( $post_id, '_uwb_img_convert_avif_status', true ) ),
             'uwb_has_bak'        => ( $file && file_exists( $file . '.bak' ) ),
-            'uwb_bucket'         => get_option( 'uwb_cdn_bucket', '' ),
-            'uwb_provider'       => get_option( 'uwb_cdn_provider', 'cloudflare_r2' ),
-            'uwb_cdn_domain'     => get_option( 'uwb_cdn_media_custom_domain', '' ) ? get_option( 'uwb_cdn_media_custom_domain', '' ) : get_option( 'uwb_cdn_custom_domain', '' ),
-            'uwb_cache_control'  => get_option( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' ),
+            'uwb_bucket'         => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_bucket', '' ),
+            'uwb_provider'       => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_provider', 'cloudflare_r2' ),
+            'uwb_cdn_domain'     => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_media_custom_domain', '' ) ? \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_media_custom_domain', '' ) : \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_custom_domain', '' ),
+            'uwb_cache_control'  => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_cdn_cache_control', 'public, max-age=31536000, immutable' ),
         );
     }
 

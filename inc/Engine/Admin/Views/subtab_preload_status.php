@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     </h3>
                                     <div style="margin-top:12px; font-size:13px; line-height:1.5;">
                                         <?php
-                                        $preload_mode = intval( get_option( 'uwb_preload_enabled', 0 ) );
+                                        $preload_mode = intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_enabled', 0 ) );
                                         $last_run = get_option( 'uwb_preload_last_run_time', '' );
                                         $last_urls = get_option( 'uwb_preload_last_run_urls', array() );
 

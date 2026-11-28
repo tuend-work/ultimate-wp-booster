@@ -56,7 +56,7 @@ class Analyzer {
             echo "\n<!-- UWB URO Profiler: Initialized, Cookie Profile=" . ( $cookie_profile ? '1' : '0' ) . " -->\n";
         } );
 
-        $this->enabled = (bool) get_option( 'uwb_uro_analyzer_enabled', false ) || $cookie_profile;
+        $this->enabled = (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_uro_analyzer_enabled', false ) || $cookie_profile;
         if ( ! $this->enabled ) {
             return;
         }
@@ -74,7 +74,7 @@ class Analyzer {
         add_action( 'all', [ $this, 'wrap_hook_callbacks_dynamically' ] );
 
         // Record request log to file (only when global Analyzer is enabled in Settings)
-        if ( (bool) get_option( 'uwb_uro_analyzer_enabled', false ) ) {
+        if ( (bool) \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_uro_analyzer_enabled', false ) ) {
             add_action( 'wp_loaded', [ $this, 'record' ], 9999 );
         }
         add_action( 'wp_footer', [ $this, 'output_profile_data' ], 9999 );
