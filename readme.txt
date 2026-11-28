@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.32
+Stable tag: 5.4.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.33 =
+* Security/Compat: Verify `REMOTE_ADDR` against official Cloudflare IPv4/IPv6 CIDR ranges (and trusted local proxy CIDRs) before trusting `CF-Connecting-IP` / `X-Forwarded-For` in `AntiBotProtection`, prevent loopback header spoofing, and add `data-cfasync="false"` to the JS Challenge script for Cloudflare Rocket Loader compatibility.
 
 = 5.4.32 =
 * Feat: Add SEO-safe Anti-Bot & L7 DDoS Shield (`AntiBotProtection`) running at `plugins_loaded` priority 1 with HMAC-signed JS Challenge (HTTP 429 + `noindex`), per-IP burst rate limiter, bad bot blocker, FCrDNS search crawler verification (Googlebot, Bingbot, Applebot, YandexBot, IPv4 & IPv6), CIDR/path exclusions, and Admin UI under Advanced & Tools -> Anti-Bot & DDoS.

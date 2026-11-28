@@ -32,6 +32,46 @@ class AntiBotProtection {
 	);
 
 	/**
+	 * Official Cloudflare IPv4 & IPv6 CIDR ranges.
+	 */
+	private const CLOUDFLARE_CIDRS = array(
+		'173.245.48.0/20',
+		'103.21.244.0/22',
+		'103.22.200.0/22',
+		'103.31.4.0/22',
+		'141.101.64.0/18',
+		'108.162.192.0/18',
+		'190.93.240.0/20',
+		'188.114.96.0/20',
+		'197.234.240.0/22',
+		'198.41.128.0/17',
+		'162.158.0.0/15',
+		'104.16.0.0/13',
+		'104.24.0.0/14',
+		'172.64.0.0/13',
+		'131.0.72.0/22',
+		'2400:cb00::/32',
+		'2606:4700::/32',
+		'2803:f800::/32',
+		'2405:b500::/32',
+		'2405:8100::/32',
+		'2a06:98c0::/29',
+		'2c0f:f248::/32',
+	);
+
+	/**
+	 * Private/loopback proxy CIDRs trusted to forward client IP headers.
+	 */
+	private const TRUSTED_PROXY_CIDRS = array(
+		'127.0.0.0/8',
+		'10.0.0.0/8',
+		'172.16.0.0/12',
+		'192.168.0.0/16',
+		'::1/128',
+		'fc00::/7',
+	);
+
+	/**
 	 * Entry point hooked to `plugins_loaded` (priority 1).
 	 */
 	public static function handle_request(): void {
@@ -131,33 +171,67 @@ class AntiBotProtection {
 	}
 
 	/**
-	 * Extract real client IP behind Cloudflare / reverse proxies.
+	 * Extract real client IP, trusting Cloudflare/proxy headers only when REMOTE_ADDR
+	 * belongs to Cloudflare's IP ranges or a local/private reverse proxy.
 	 */
 	public static function get_client_ip(): string {
-		$headers = array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR' );
-		foreach ( $headers as $header ) {
-			if ( empty( $_SERVER[ $header ] ) ) {
-				continue;
-			}
-			$raw = (string) $_SERVER[ $header ];
-			// X-Forwarded-For can contain a comma-separated list; first IP is the client
-			$ip = trim( explode( ',', $raw )[0] );
-			if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-				return $ip;
+		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) $_SERVER['REMOTE_ADDR'] ) : '';
+		if ( ! filter_var( $remote_addr, FILTER_VALIDATE_IP ) ) {
+			return '';
+		}
+
+		$is_cf_or_proxy = self::ip_matches_cidrs( $remote_addr, self::CLOUDFLARE_CIDRS )
+			|| self::ip_matches_cidrs( $remote_addr, self::TRUSTED_PROXY_CIDRS );
+
+		if ( $is_cf_or_proxy && ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
+			$cf_ip = trim( explode( ',', (string) $_SERVER['HTTP_CF_CONNECTING_IP'] )[0] );
+			if ( filter_var( $cf_ip, FILTER_VALIDATE_IP ) ) {
+				return $cf_ip;
 			}
 		}
-		return '';
+
+		if ( self::ip_matches_cidrs( $remote_addr, self::TRUSTED_PROXY_CIDRS ) ) {
+			foreach ( array( 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR' ) as $header ) {
+				if ( empty( $_SERVER[ $header ] ) ) {
+					continue;
+				}
+				$ip = trim( explode( ',', (string) $_SERVER[ $header ] )[0] );
+				if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+					return $ip;
+				}
+			}
+		}
+
+		return $remote_addr;
 	}
 
 	/**
-	 * Check if the IP matches loopback or admin-configured whitelist (supports CIDR).
+	 * Check whether an IP falls within any CIDR in the given list.
+	 */
+	private static function ip_matches_cidrs( string $ip, array $cidrs ): bool {
+		foreach ( $cidrs as $cidr ) {
+			if ( self::ip_in_cidr( $ip, $cidr ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Check if the IP matches loopback (only when REMOTE_ADDR itself is loopback)
+	 * or admin-configured whitelist (supports CIDR).
 	 */
 	private static function is_ip_whitelisted( string $ip ): bool {
-		if ( $ip === '' || $ip === '127.0.0.1' || $ip === '::1' ) {
+		if ( $ip === '' ) {
 			return true;
 		}
 
-		if ( ! empty( $_SERVER['SERVER_ADDR'] ) && $ip === $_SERVER['SERVER_ADDR'] ) {
+		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) $_SERVER['REMOTE_ADDR'] ) : '';
+		if ( ( $ip === '127.0.0.1' || $ip === '::1' ) && ( $remote_addr === '127.0.0.1' || $remote_addr === '::1' ) ) {
+			return true;
+		}
+
+		if ( ! empty( $_SERVER['SERVER_ADDR'] ) && $ip === $_SERVER['SERVER_ADDR'] && $remote_addr === $_SERVER['SERVER_ADDR'] ) {
 			return true;
 		}
 
@@ -472,7 +546,7 @@ class AntiBotProtection {
 		<h2>Đang kiểm tra trình duyệt</h2>
 		<p>Hệ thống đang xác minh kết nối an toàn để chống quá tải máy chủ. Vui lòng đợi trong giây lát...</p>
 	</div>
-	<script>
+	<script data-cfasync="false">
 		(function() {
 			var p1 = <?php echo wp_json_encode( $part1 ); ?>;
 			var p2 = <?php echo wp_json_encode( $part2 ); ?>;
