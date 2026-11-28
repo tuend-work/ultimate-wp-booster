@@ -637,6 +637,21 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                 }
             });
 
+            // Show/hide Google reCAPTCHA v2/v3 keys & v3 score threshold
+            $('#uwb_antibot_captcha_mode').on('change', function() {
+                var mode = $(this).val();
+                if (mode === 'v2' || mode === 'v3') {
+                    $('#uwb-antibot-recaptcha-keys-group').stop().slideDown(200);
+                } else {
+                    $('#uwb-antibot-recaptcha-keys-group').stop().slideUp(200);
+                }
+                if (mode === 'v3') {
+                    $('#uwb-antibot-recaptcha-v3-score-group').stop().slideDown(200);
+                } else {
+                    $('#uwb-antibot-recaptcha-v3-score-group').stop().slideUp(200);
+                }
+            });
+
             // Quick-fill buttons for numeric inputs (e.g. Cookie TTL presets)
             $(document).on('click', '.uwb-quick-fill', function(e) {
                 e.preventDefault();

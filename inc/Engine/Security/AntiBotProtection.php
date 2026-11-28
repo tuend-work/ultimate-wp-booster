@@ -79,6 +79,16 @@ class AntiBotProtection {
 			return;
 		}
 
+		// Handle Google reCAPTCHA v2/v3 verification POST before system bypasses
+		if (
+			strtoupper( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) === 'POST'
+			&& isset( $_POST['uwb_antibot_verify'] )
+			&& $_POST['uwb_antibot_verify'] === '1'
+		) {
+			self::handle_recaptcha_verification( self::get_client_ip(), $_SERVER['HTTP_USER_AGENT'] ?? '' );
+			return;
+		}
+
 		if ( self::should_bypass_system_request() ) {
 			return;
 		}
@@ -684,10 +694,11 @@ class AntiBotProtection {
 	}
 
 	/**
-	 * Render SEO-safe JS Challenge using HTTP 429 + noindex so search engines never index it,
-	 * while real browsers execute JS, set the signed cookie, and reload cleanly.
+	 * Compute signed cookie token and TTL in seconds.
+	 *
+	 * @return array{token: string, max_age: int}
 	 */
-	private static function serve_js_challenge( string $ip, string $user_agent ): void {
+	private static function build_human_token( string $ip, string $user_agent ): array {
 		$ttl_minutes = (int) Options::get( 'uwb_antibot_cookie_ttl_minutes', 0 );
 		if ( $ttl_minutes <= 0 ) {
 			$legacy_hours = (int) Options::get( 'uwb_antibot_cookie_ttl', 1 );
@@ -696,7 +707,101 @@ class AntiBotProtection {
 		$ttl_seconds = $ttl_minutes * MINUTE_IN_SECONDS;
 		$expires     = time() + $ttl_seconds;
 		$sig         = hash_hmac( 'sha256', $ip . '|' . $user_agent . '|' . $expires, self::get_secret() );
-		$token       = $expires . '.' . $sig;
+
+		return array(
+			'token'   => $expires . '.' . $sig,
+			'max_age' => $ttl_seconds,
+		);
+	}
+
+	/**
+	 * Verify Google reCAPTCHA v2/v3 response token, set human cookie, and redirect via PRG.
+	 */
+	private static function handle_recaptcha_verification( string $ip, string $user_agent ): void {
+		$mode       = (string) Options::get( 'uwb_antibot_captcha_mode', 'none' );
+		$secret_key = trim( (string) Options::get( 'uwb_antibot_recaptcha_secret_key', '' ) );
+		$response   = isset( $_POST['g-recaptcha-response'] ) ? trim( (string) $_POST['g-recaptcha-response'] ) : '';
+
+		if ( ! in_array( $mode, array( 'v2', 'v3' ), true ) || $secret_key === '' ) {
+			self::serve_js_challenge( $ip, $user_agent );
+			return;
+		}
+
+		if ( $response === '' ) {
+			self::serve_js_challenge( $ip, $user_agent, 'Vui lòng hoàn thành xác minh reCAPTCHA.' );
+			return;
+		}
+
+		$verify = wp_remote_post(
+			'https://www.google.com/recaptcha/api/siteverify',
+			array(
+				'timeout' => 8,
+				'body'    => array(
+					'secret'   => $secret_key,
+					'response' => $response,
+					'remoteip' => $ip,
+				),
+			)
+		);
+
+		$passed = false;
+		if ( ! is_wp_error( $verify ) ) {
+			$body = json_decode( wp_remote_retrieve_body( $verify ), true );
+			if ( is_array( $body ) && ! empty( $body['success'] ) ) {
+				if ( $mode === 'v3' ) {
+					$min_score = max( 0.1, min( 0.9, (float) Options::get( 'uwb_antibot_recaptcha_v3_score', 0.5 ) ) );
+					$score     = isset( $body['score'] ) ? (float) $body['score'] : 0.0;
+					$action    = isset( $body['action'] ) ? (string) $body['action'] : '';
+					$passed    = ( $score >= $min_score ) && ( $action === '' || $action === 'uwb_antibot' );
+				} else {
+					$passed = true;
+				}
+			}
+		}
+
+		if ( ! $passed ) {
+			$err = $mode === 'v3'
+				? 'Xác minh bảo mật không đạt ngưỡng an toàn (reCAPTCHA v3).'
+				: 'Xác minh reCAPTCHA không hợp lệ. Vui lòng thử lại.';
+			self::serve_js_challenge( $ip, $user_agent, $err );
+			return;
+		}
+
+		$token_data = self::build_human_token( $ip, $user_agent );
+		$secure     = function_exists( 'is_ssl' ) ? is_ssl() : ( ! empty( $_SERVER['HTTPS'] ) && $_SERVER['HTTPS'] !== 'off' );
+		setcookie(
+			self::COOKIE_NAME,
+			$token_data['token'],
+			array(
+				'expires'  => time() + $token_data['max_age'],
+				'path'     => '/',
+				'secure'   => $secure,
+				'httponly' => false,
+				'samesite' => 'Lax',
+			)
+		);
+
+		$redirect_url = $_SERVER['REQUEST_URI'] ?? '/';
+		self::prevent_page_caching();
+		wp_safe_redirect( $redirect_url, 303 );
+		exit;
+	}
+
+	/**
+	 * Render SEO-safe JS Challenge or Google reCAPTCHA v2/v3 using HTTP 429 + noindex
+	 * so search engines never index it, while real browsers verify and reload cleanly.
+	 */
+	private static function serve_js_challenge( string $ip, string $user_agent, string $error_msg = '' ): void {
+		$token_data  = self::build_human_token( $ip, $user_agent );
+		$token       = $token_data['token'];
+		$cookie_name = self::COOKIE_NAME;
+		$max_age     = $token_data['max_age'];
+
+		$mode     = (string) Options::get( 'uwb_antibot_captcha_mode', 'none' );
+		$site_key = trim( (string) Options::get( 'uwb_antibot_recaptcha_site_key', '' ) );
+		$sec_key  = trim( (string) Options::get( 'uwb_antibot_recaptcha_secret_key', '' ) );
+		$use_v2   = ( $mode === 'v2' && $site_key !== '' && $sec_key !== '' );
+		$use_v3   = ( $mode === 'v3' && $site_key !== '' && $sec_key !== '' );
 
 		// Split token into two parts so trivial regex scrapers cannot extract it without JS
 		$mid   = (int) floor( strlen( $token ) / 2 );
@@ -707,9 +812,6 @@ class AntiBotProtection {
 		status_header( 429 );
 		header( 'Retry-After: 3', true );
 		header( 'Content-Type: text/html; charset=UTF-8', true );
-
-		$cookie_name = self::COOKIE_NAME;
-		$max_age     = $ttl_seconds;
 		?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -719,34 +821,80 @@ class AntiBotProtection {
 	<meta name="robots" content="noindex, nofollow">
 	<title>Đang kiểm tra kết nối...</title>
 	<style>
-		body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #334155; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-		.box { background: #fff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; max-width: 420px; }
+		body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #334155; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
+		.box { background: #fff; padding: 30px 36px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; max-width: 420px; width: 100%; }
 		.spinner { border: 4px solid #e2e8f0; border-top: 4px solid #2563eb; border-radius: 50%; width: 42px; height: 42px; animation: spin 1s linear infinite; margin: 0 auto 20px; }
 		@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 		h2 { font-size: 1.2rem; margin: 0 0 10px; }
 		p { font-size: 0.9rem; color: #64748b; margin: 0; line-height: 1.5; }
+		.uwb-err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; margin-top: 14px; }
+		.uwb-recaptcha-wrap { display: flex; justify-content: center; margin-top: 18px; }
 	</style>
+	<?php if ( $use_v2 ) : ?>
+		<script src="https://www.google.com/recaptcha/api.js" async defer data-cfasync="false"></script>
+	<?php elseif ( $use_v3 ) : ?>
+		<script src="https://www.google.com/recaptcha/api.js?render=<?php echo esc_attr( $site_key ); ?>" data-cfasync="false"></script>
+	<?php endif; ?>
 </head>
 <body>
 	<div class="box">
-		<div class="spinner"></div>
-		<h2>Đang kiểm tra trình duyệt</h2>
-		<p>Hệ thống đang xác minh kết nối an toàn để chống quá tải máy chủ. Vui lòng đợi trong giây lát...</p>
+		<?php if ( $use_v2 ) : ?>
+			<h2>Xác minh bảo mật</h2>
+			<p>Vui lòng xác nhận bạn không phải là robot để tiếp tục truy cập.</p>
+			<?php if ( $error_msg !== '' ) : ?>
+				<div class="uwb-err"><?php echo esc_html( $error_msg ); ?></div>
+			<?php endif; ?>
+			<form id="uwb-v2-form" method="post" action="">
+				<input type="hidden" name="uwb_antibot_verify" value="1" />
+				<div class="uwb-recaptcha-wrap">
+					<div class="g-recaptcha" data-sitekey="<?php echo esc_attr( $site_key ); ?>" data-callback="uwbOnRecaptchaV2"></div>
+				</div>
+			</form>
+			<script data-cfasync="false">
+				function uwbOnRecaptchaV2() {
+					document.getElementById('uwb-v2-form').submit();
+				}
+			</script>
+		<?php elseif ( $use_v3 ) : ?>
+			<div class="spinner"></div>
+			<h2>Đang kiểm tra trình duyệt</h2>
+			<p>Hệ thống đang xác minh kết nối an toàn qua Google reCAPTCHA v3. Vui lòng đợi trong giây lát...</p>
+			<?php if ( $error_msg !== '' ) : ?>
+				<div class="uwb-err"><?php echo esc_html( $error_msg ); ?></div>
+			<?php else : ?>
+				<form id="uwb-v3-form" method="post" action="">
+					<input type="hidden" name="uwb_antibot_verify" value="1" />
+					<input type="hidden" name="g-recaptcha-response" id="uwb-v3-token" value="" />
+				</form>
+				<script data-cfasync="false">
+					grecaptcha.ready(function() {
+						grecaptcha.execute(<?php echo wp_json_encode( $site_key ); ?>, { action: 'uwb_antibot' }).then(function(token) {
+							document.getElementById('uwb-v3-token').value = token;
+							document.getElementById('uwb-v3-form').submit();
+						});
+					});
+				</script>
+			<?php endif; ?>
+		<?php else : ?>
+			<div class="spinner"></div>
+			<h2>Đang kiểm tra trình duyệt</h2>
+			<p>Hệ thống đang xác minh kết nối an toàn để chống quá tải máy chủ. Vui lòng đợi trong giây lát...</p>
+			<script data-cfasync="false">
+				(function() {
+					var p1 = <?php echo wp_json_encode( $part1 ); ?>;
+					var p2 = <?php echo wp_json_encode( $part2 ); ?>;
+					var cName = <?php echo wp_json_encode( $cookie_name ); ?>;
+					var maxAge = <?php echo (int) $max_age; ?>;
+					setTimeout(function() {
+						var val = p1 + p2;
+						var secure = window.location.protocol === 'https:' ? ';Secure' : '';
+						document.cookie = cName + '=' + val + ';Max-Age=' + maxAge + ';path=/;SameSite=Lax' + secure;
+						window.location.reload();
+					}, 450);
+				})();
+			</script>
+		<?php endif; ?>
 	</div>
-	<script data-cfasync="false">
-		(function() {
-			var p1 = <?php echo wp_json_encode( $part1 ); ?>;
-			var p2 = <?php echo wp_json_encode( $part2 ); ?>;
-			var cName = <?php echo wp_json_encode( $cookie_name ); ?>;
-			var maxAge = <?php echo (int) $max_age; ?>;
-			setTimeout(function() {
-				var val = p1 + p2;
-				var secure = window.location.protocol === 'https:' ? ';Secure' : '';
-				document.cookie = cName + '=' + val + ';Max-Age=' + maxAge + ';path=/;SameSite=Lax' + secure;
-				window.location.reload();
-			}, 450);
-		})();
-	</script>
 </body>
 </html>
 		<?php

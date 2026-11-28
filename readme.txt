@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.38
+Stable tag: 5.4.39
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.39 =
+* Feat: Integrate toggleable Google reCAPTCHA v2 (Checkbox) and v3 (Invisible score-based) into Anti-Bot & DDoS Shield (`uwb_antibot_captcha_mode`, Site/Secret Key, v3 score threshold) with automatic fallback to built-in JS Challenge if keys are unset.
 
 = 5.4.38 =
 * UI/UX: Move Verified Human Cookie TTL to the top of Anti-Bot & DDoS Shield settings, switch unit to minutes (`uwb_antibot_cookie_ttl_minutes`, default 60), and add quick-select preset buttons (1m, 10m, 15m, 30m, 1h, 24h).

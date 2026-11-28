@@ -45,6 +45,35 @@ $bad_bots_on   = (int) Options::get( 'uwb_antibot_block_bad_bots', 1 );
 		</div>
 
 		<?php
+		$captcha_mode = (string) Options::get( 'uwb_antibot_captcha_mode', 'none' );
+		?>
+		<div class="uwb-form-group">
+			<label for="uwb_antibot_captcha_mode">Verification Method (JS Challenge / Google reCAPTCHA)</label>
+			<select name="uwb_antibot_captcha_mode" id="uwb_antibot_captcha_mode" style="width:100%; border:1px solid var(--uwb-border); border-radius:8px; padding:10px 12px;">
+				<option value="none" <?php selected( $captcha_mode, 'none' ); ?>>Disabled — Built-in JS Challenge (No API key needed)</option>
+				<option value="v2" <?php selected( $captcha_mode, 'v2' ); ?>>Google reCAPTCHA v2 (Checkbox "I'm not a robot")</option>
+				<option value="v3" <?php selected( $captcha_mode, 'v3' ); ?>>Google reCAPTCHA v3 (Invisible Score-based)</option>
+			</select>
+			<p class="description">Chọn phương thức xác minh khi IP bị chặn thử thách. Nếu chưa nhập đủ Site Key &amp; Secret Key, hệ thống tự fallback về JS Challenge mặc định.</p>
+		</div>
+
+		<div id="uwb-antibot-recaptcha-keys-group" style="<?php echo in_array( $captcha_mode, array( 'v2', 'v3' ), true ) ? '' : 'display:none;'; ?>">
+			<div class="uwb-form-group">
+				<label for="uwb_antibot_recaptcha_site_key">Google reCAPTCHA Site Key</label>
+				<input type="text" name="uwb_antibot_recaptcha_site_key" id="uwb_antibot_recaptcha_site_key" value="<?php echo esc_attr( Options::get( 'uwb_antibot_recaptcha_site_key', '' ) ); ?>" placeholder="6Lc..." />
+			</div>
+			<div class="uwb-form-group">
+				<label for="uwb_antibot_recaptcha_secret_key">Google reCAPTCHA Secret Key</label>
+				<input type="password" name="uwb_antibot_recaptcha_secret_key" id="uwb_antibot_recaptcha_secret_key" value="<?php echo esc_attr( Options::get( 'uwb_antibot_recaptcha_secret_key', '' ) ); ?>" placeholder="6Lc..." autocomplete="new-password" />
+			</div>
+			<div class="uwb-form-group" id="uwb-antibot-recaptcha-v3-score-group" style="<?php echo $captcha_mode === 'v3' ? '' : 'display:none;'; ?>">
+				<label for="uwb_antibot_recaptcha_v3_score">reCAPTCHA v3 Minimum Score (0.1 - 0.9)</label>
+				<input type="number" step="0.1" min="0.1" max="0.9" name="uwb_antibot_recaptcha_v3_score" id="uwb_antibot_recaptcha_v3_score" value="<?php echo esc_attr( Options::get( 'uwb_antibot_recaptcha_v3_score', 0.5 ) ); ?>" />
+				<p class="description">Điểm tối thiểu để cho qua (mặc định <code>0.5</code>; <code>0.1</code> dễ nhất, <code>0.9</code> gắt nhất).</p>
+			</div>
+		</div>
+
+		<?php
 		$this->render_toggle_switch(
 			'uwb_antibot_challenge_search',
 			'Challenge Search Queries (?s=)',
