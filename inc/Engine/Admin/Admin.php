@@ -991,8 +991,8 @@ class Admin {
         }
     }
 
-    private function render_toggle_switch( $option_name, $label_desc, $detailed_desc = '', $disabled = false ) {
-        $val = intval( Options::get( $option_name, 0 ) );
+    private function render_toggle_switch( $option_name, $label_desc, $detailed_desc = '', $disabled = false, $default = 0 ) {
+        $val = intval( Options::get( $option_name, $default ) );
         if ( $disabled ) {
             $val = 0; // force 0 if disabled
         }
@@ -1082,8 +1082,8 @@ class Admin {
      * @param string $sub_title   Ví dụ: 'Browser Cache Settings'
      * @param string $icon_svg    (Optional) Mã SVG icon cho tiêu đề
      */
-    private function render_submodule_header( $option_key, $sub_title, $icon_svg = '' ) {
-        $is_enabled = (int) Options::get( $option_key, 1 );
+    private function render_submodule_header( $option_key, $sub_title, $icon_svg = '', $default = 1 ) {
+        $is_enabled = (int) Options::get( $option_key, $default );
         $content_id = 'uwb-mcontent-' . esc_attr( str_replace( array( 'uwb_module_', '_enabled' ), '', $option_key ) );
         ?>
         <div class="uwb-submodule-header"

@@ -94,6 +94,18 @@ class Activation {
             'uwb_redis_prefix'                => method_exists( Options::class, 'generate_redis_prefix' )
                 ? Options::generate_redis_prefix()
                 : self::fallback_redis_prefix(),
+            'uwb_antibot_enabled'             => 0,
+            'uwb_antibot_challenge_search'    => 1,
+            'uwb_antibot_challenge_filters'   => 1,
+            'uwb_antibot_challenge_deep_page' => 1,
+            'uwb_antibot_deep_page_threshold' => 2,
+            'uwb_antibot_protect_login'       => 1,
+            'uwb_antibot_rate_limit_enabled'  => 1,
+            'uwb_antibot_rate_limit_max'      => 5,
+            'uwb_antibot_404_enabled'         => 1,
+            'uwb_antibot_404_max'             => 10,
+            'uwb_antibot_block_bad_bots'      => 1,
+            'uwb_antibot_cookie_ttl'          => 1,
         );
 
         $to_set = array();

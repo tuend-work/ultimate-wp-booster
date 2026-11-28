@@ -642,6 +642,22 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                 var $container = $(this).closest('.uwb-toggle-container');
                 $container.find('.uwb-toggle-btn').removeClass('active');
                 $(this).closest('.uwb-toggle-btn').addClass('active');
+
+                var name = $(this).attr('name');
+                var enabled = parseInt($(this).val(), 10) === 1;
+                var depMap = {
+                    'uwb_antibot_challenge_deep_page': '#uwb-antibot-deep-page-threshold-group',
+                    'uwb_antibot_rate_limit_enabled': '#uwb-antibot-ratelimit-max-group',
+                    'uwb_antibot_404_enabled': '#uwb-antibot-404-max-group',
+                    'uwb_antibot_block_bad_bots': '#uwb-antibot-bad-bots-group'
+                };
+                if (depMap[name]) {
+                    if (enabled) {
+                        $(depMap[name]).stop().slideDown(200);
+                    } else {
+                        $(depMap[name]).stop().slideUp(200);
+                    }
+                }
             });
 
             // Module toggle switches interactive handler (Segmented ON/OFF)

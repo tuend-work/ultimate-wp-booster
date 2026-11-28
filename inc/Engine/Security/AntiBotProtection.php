@@ -460,9 +460,9 @@ class AntiBotProtection {
 			}
 		}
 
-		// C. Deep pagination (/page/10+, ?paged=10+)
+		// C. Deep pagination (/page/2+, ?paged=2+)
 		if ( (int) Options::get( 'uwb_antibot_challenge_deep_page', 1 ) ) {
-			$threshold = max( 2, (int) Options::get( 'uwb_antibot_deep_page_threshold', 10 ) );
+			$threshold = max( 2, (int) Options::get( 'uwb_antibot_deep_page_threshold', 2 ) );
 			if ( preg_match( '#/page/([0-9]+)/?#', $uri, $m ) && (int) $m[1] >= $threshold ) {
 				return true;
 			}
@@ -484,7 +484,7 @@ class AntiBotProtection {
 			return false;
 		}
 
-		$max_req = max( 5, (int) Options::get( 'uwb_antibot_rate_limit_max', 30 ) );
+		$max_req = max( 5, (int) Options::get( 'uwb_antibot_rate_limit_max', 5 ) );
 		$window  = 10; // seconds
 		$bucket  = (int) floor( time() / $window );
 		$key     = 'uwb_rl_' . md5( $ip . '_' . $bucket );
@@ -660,12 +660,24 @@ class AntiBotProtection {
 	}
 
 	/**
+	 * Mark the current response as non-cacheable across UWB, LiteSpeed, and page cache plugins.
+	 */
+	private static function prevent_page_caching(): void {
+		$GLOBALS['uwb_do_not_cache'] = true;
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		header( 'X-LiteSpeed-Cache-Control: no-cache', true );
+		header( 'X-Robots-Tag: noindex, nofollow', true );
+		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0', true );
+	}
+
+	/**
 	 * Immediately terminate bad bot requests without loading theme/DB.
 	 */
 	private static function send_block_response( int $status, string $message ): void {
+		self::prevent_page_caching();
 		status_header( $status );
-		header( 'X-Robots-Tag: noindex, nofollow', true );
-		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0', true );
 		header( 'Content-Type: text/plain; charset=UTF-8', true );
 		echo $message;
 		exit;
@@ -676,7 +688,7 @@ class AntiBotProtection {
 	 * while real browsers execute JS, set the signed cookie, and reload cleanly.
 	 */
 	private static function serve_js_challenge( string $ip, string $user_agent ): void {
-		$ttl_hours = max( 1, (int) Options::get( 'uwb_antibot_cookie_ttl', 12 ) );
+		$ttl_hours = max( 1, (int) Options::get( 'uwb_antibot_cookie_ttl', 1 ) );
 		$expires   = time() + ( $ttl_hours * HOUR_IN_SECONDS );
 		$sig       = hash_hmac( 'sha256', $ip . '|' . $user_agent . '|' . $expires, self::get_secret() );
 		$token     = $expires . '.' . $sig;
@@ -686,10 +698,9 @@ class AntiBotProtection {
 		$part1 = substr( $token, 0, $mid );
 		$part2 = substr( $token, $mid );
 
+		self::prevent_page_caching();
 		status_header( 429 );
 		header( 'Retry-After: 3', true );
-		header( 'X-Robots-Tag: noindex, nofollow', true );
-		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0', true );
 		header( 'Content-Type: text/html; charset=UTF-8', true );
 
 		$cookie_name = self::COOKIE_NAME;
