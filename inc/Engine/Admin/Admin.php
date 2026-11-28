@@ -342,7 +342,7 @@ class Admin {
             global $wp_registered_settings;
             if ( is_array( $wp_registered_settings ) ) {
                 foreach ( $wp_registered_settings as $opt_name => $opt_args ) {
-                    if ( ( $opt_args['group'] ?? '' ) === 'uwb_settings_group' ) {
+                    if ( ( $opt_args['group'] ?? '' ) === 'uwb_settings_group' && ! Options::is_standalone( $opt_name ) ) {
                         add_filter( "pre_update_option_{$opt_name}", static function ( $value, $old_value, $option ) {
                             Options::set( $option, $value );
                             return $old_value;
