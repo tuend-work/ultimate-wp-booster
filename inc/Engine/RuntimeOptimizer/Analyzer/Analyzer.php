@@ -31,8 +31,11 @@ class Analyzer {
     /** @var bool */
     private bool $enabled = false;
 
-    /** @var array */
-    private static array $wrapped_callbacks = [];
+    /** @var bool Re-entrancy guard to prevent recursive profiling/hook loops */
+    private static bool $is_recording = false;
+
+    /** @var array|null Cached active_plugins option */
+    private static ?array $active_plugins_cache = null;
 
     public function __construct() {
         $this->cache_dir = WP_CONTENT_DIR . self::CACHE_DIR;
@@ -61,6 +64,12 @@ class Analyzer {
         $this->start_time   = microtime( true );
         $this->start_memory = memory_get_usage( true );
 
+        // Preload active_plugins before hooking 'all' to avoid DB queries inside hook callbacks
+        if ( self::$active_plugins_cache === null ) {
+            $active_plugins = get_option( 'active_plugins', [] );
+            self::$active_plugins_cache = is_array( $active_plugins ) ? $active_plugins : [];
+        }
+
         // Wrap dynamic registrations on the fly (no need for heavy wrap_all_existing_hooks at startup)
         add_action( 'all', [ $this, 'wrap_hook_callbacks_dynamically' ] );
 
@@ -76,6 +85,10 @@ class Analyzer {
      * Wrap callbacks dynamically in-place right before the hook runs.
      */
     public function wrap_hook_callbacks_dynamically( string $hook_name ): void {
+        if ( self::$is_recording || $hook_name === 'all' || $hook_name === 'query' ) {
+            return;
+        }
+
         global $wp_filter;
         if ( empty( $wp_filter[ $hook_name ] ) || ! ( $wp_filter[ $hook_name ] instanceof \WP_Hook ) ) {
             return;
@@ -97,15 +110,8 @@ class Analyzer {
                     continue;
                 }
 
-                $wrap_key = $hook_name . '_' . $priority . '_' . $idx;
-                if ( isset( self::$wrapped_callbacks[ $wrap_key ] ) ) {
-                    continue;
-                }
-
                 $the_['function'] = new UWB_Callback_Wrapper( $original_func, $hook_name );
-
                 $hook->callbacks[ $priority ][ $idx ] = $the_;
-                self::$wrapped_callbacks[ $wrap_key ] = true;
             }
         }
     }
@@ -332,12 +338,16 @@ class Analyzer {
      * Accumulates execution time of a hook callback under its parent plugin and hook name.
      */
     public static function record_callback_time_with_hook( $callback, string $hook_name, float $duration_seconds ): void {
+        if ( self::$is_recording ) {
+            return;
+        }
+
         static $plugin_cache = [];
 
         $cb_key = '';
         if ( is_string( $callback ) ) {
             $cb_key = $callback;
-        } elseif ( is_array( $callback ) ) {
+        } elseif ( is_array( $callback ) && isset( $callback[0], $callback[1] ) ) {
             $cb_key = ( is_object( $callback[0] ) ? get_class( $callback[0] ) : $callback[0] ) . '::' . $callback[1];
         } elseif ( $callback instanceof \Closure ) {
             $cb_key = 'closure_' . spl_object_hash( $callback );
@@ -345,40 +355,49 @@ class Analyzer {
             return;
         }
 
-        if ( ! isset( $plugin_cache[ $cb_key ] ) ) {
-            $plugin_name = null;
-            try {
-                if ( is_string( $callback ) && function_exists( $callback ) ) {
-                    $ref = new \ReflectionFunction( $callback );
-                    $plugin_name = self::get_plugin_from_filepath( $ref->getFileName() );
-                } elseif ( is_array( $callback ) && isset( $callback[0] ) ) {
-                    $class = is_object( $callback[0] ) ? get_class( $callback[0] ) : $callback[0];
-                    if ( class_exists( $class ) && method_exists( $class, $callback[1] ) ) {
-                        $ref = new \ReflectionMethod( $class, $callback[1] );
+        self::$is_recording = true;
+        try {
+            if ( ! isset( $plugin_cache[ $cb_key ] ) ) {
+                $plugin_name = null;
+                try {
+                    if ( is_string( $callback ) && function_exists( $callback ) ) {
+                        $ref         = new \ReflectionFunction( $callback );
+                        $plugin_name = self::get_plugin_from_filepath( $ref->getFileName() );
+                    } elseif ( is_array( $callback ) && isset( $callback[0] ) ) {
+                        $class = is_object( $callback[0] ) ? get_class( $callback[0] ) : $callback[0];
+                        if ( class_exists( $class ) && method_exists( $class, $callback[1] ) ) {
+                            $ref         = new \ReflectionMethod( $class, $callback[1] );
+                            $plugin_name = self::get_plugin_from_filepath( $ref->getFileName() );
+                        }
+                    } elseif ( $callback instanceof \Closure ) {
+                        $ref         = new \ReflectionFunction( $callback );
                         $plugin_name = self::get_plugin_from_filepath( $ref->getFileName() );
                     }
-                } elseif ( $callback instanceof \Closure ) {
-                    $ref = new \ReflectionFunction( $callback );
-                    $plugin_name = self::get_plugin_from_filepath( $ref->getFileName() );
+                } catch ( \Throwable $e ) {
+                    // Silence reflection exceptions
                 }
-            } catch ( \Throwable $e ) {
-                // Silence reflection exceptions
+                if ( count( $plugin_cache ) < 5000 ) {
+                    $plugin_cache[ $cb_key ] = $plugin_name ?: 'core_or_other';
+                }
+                $plugin = $plugin_name ?: 'core_or_other';
+            } else {
+                $plugin = $plugin_cache[ $cb_key ];
             }
-            $plugin_cache[ $cb_key ] = $plugin_name ?: 'core_or_other';
-        }
 
-        $plugin = $plugin_cache[ $cb_key ];
-        if ( $plugin !== 'core_or_other' ) {
-            $ms = round( $duration_seconds * 1000, 2 );
-            if ( ! isset( $GLOBALS['_uro_plugin_times'][ $plugin ] ) ) {
-                $GLOBALS['_uro_plugin_times'][ $plugin ] = 0.0;
-            }
-            $GLOBALS['_uro_plugin_times'][ $plugin ] += $ms;
+            if ( $plugin !== 'core_or_other' ) {
+                $ms = round( $duration_seconds * 1000, 2 );
+                if ( ! isset( $GLOBALS['_uro_plugin_times'][ $plugin ] ) ) {
+                    $GLOBALS['_uro_plugin_times'][ $plugin ] = 0.0;
+                }
+                $GLOBALS['_uro_plugin_times'][ $plugin ] += $ms;
 
-            if ( ! isset( $GLOBALS['_uro_plugin_hook_details'][ $plugin ][ $hook_name ] ) ) {
-                $GLOBALS['_uro_plugin_hook_details'][ $plugin ][ $hook_name ] = 0.0;
+                if ( ! isset( $GLOBALS['_uro_plugin_hook_details'][ $plugin ][ $hook_name ] ) ) {
+                    $GLOBALS['_uro_plugin_hook_details'][ $plugin ][ $hook_name ] = 0.0;
+                }
+                $GLOBALS['_uro_plugin_hook_details'][ $plugin ][ $hook_name ] += $ms;
             }
-            $GLOBALS['_uro_plugin_hook_details'][ $plugin ][ $hook_name ] += $ms;
+        } finally {
+            self::$is_recording = false;
         }
     }
 
@@ -427,25 +446,25 @@ class Analyzer {
         if ( ! $file ) {
             return null;
         }
-        $file = wp_normalize_path( $file );
-        $plugins_dir = wp_normalize_path( WP_PLUGIN_DIR );
 
-        if ( strpos( $file, $plugins_dir ) !== false ) {
-            $relative = str_replace( $plugins_dir . '/', '', $file );
-            $sub = explode( '/', $relative );
-            $dir = $sub[0];
-            
-            static $active_plugins_cache = null;
-            if ( $active_plugins_cache === null ) {
-                global $wpdb;
-                $active_plugins_serialized = $wpdb->get_var( "SELECT option_value FROM $wpdb->options WHERE option_name = 'active_plugins'" );
-                $active_plugins_cache = maybe_unserialize( $active_plugins_serialized );
-                if ( ! is_array( $active_plugins_cache ) ) {
-                    $active_plugins_cache = [];
-                }
+        static $plugins_dir = null;
+        if ( $plugins_dir === null ) {
+            $plugins_dir = wp_normalize_path( WP_PLUGIN_DIR );
+        }
+
+        $file = wp_normalize_path( $file );
+
+        if ( strpos( $file, $plugins_dir . '/' ) === 0 ) {
+            $relative = substr( $file, strlen( $plugins_dir ) + 1 );
+            $sub      = explode( '/', $relative, 2 );
+            $dir      = $sub[0];
+
+            if ( self::$active_plugins_cache === null ) {
+                $active_plugins             = get_option( 'active_plugins', [] );
+                self::$active_plugins_cache = is_array( $active_plugins ) ? $active_plugins : [];
             }
 
-            foreach ( $active_plugins_cache as $ap ) {
+            foreach ( self::$active_plugins_cache as $ap ) {
                 if ( strpos( $ap, $dir . '/' ) === 0 || $ap === $dir ) {
                     return $ap;
                 }
