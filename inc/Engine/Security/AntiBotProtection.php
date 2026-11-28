@@ -427,7 +427,9 @@ class AntiBotProtection {
 	}
 
 	/**
-	 * Lightweight 10-second sliding-window rate limiter per IP using transients.
+	 * Lightweight 10-second rate limiter per IP.
+	 * Uses external Object Cache or APCu when available; otherwise uses lock-free
+	 * atomic 1-byte O_APPEND files in `wp-content/cache/uwb-ratelimit/` (never writes to wp_options).
 	 */
 	private static function is_rate_limit_exceeded( string $ip ): bool {
 		if ( $ip === '' ) {
@@ -439,11 +441,85 @@ class AntiBotProtection {
 		$bucket  = (int) floor( time() / $window );
 		$key     = 'uwb_rl_' . md5( $ip . '_' . $bucket );
 
-		$count = (int) get_transient( $key );
-		$count++;
-		set_transient( $key, $count, $window + 2 );
+		// 1. External Object Cache (Redis / Memcached)
+		if ( function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache() ) {
+			if ( wp_cache_add( $key, 1, 'uwb_rl', $window + 2 ) ) {
+				return false;
+			}
+			$count = (int) wp_cache_incr( $key, 1, 'uwb_rl' );
+			return $count > $max_req;
+		}
+
+		// 2. APCu in-memory atomic increment
+		if ( function_exists( 'apcu_inc' ) && function_exists( 'apcu_add' ) ) {
+			if ( apcu_add( $key, 1, $window + 2 ) ) {
+				return false;
+			}
+			$count = (int) apcu_inc( $key );
+			return $count > $max_req;
+		}
+
+		// 3. Lock-free file-based counter in wp-content/cache/uwb-ratelimit/
+		return self::file_rate_limit_exceeded( md5( $ip ), $bucket, $max_req );
+	}
+
+	/**
+	 * Lock-free atomic 1-byte append counter (no flock() contention).
+	 */
+	private static function file_rate_limit_exceeded( string $ip_hash, int $bucket, int $max_req ): bool {
+		$dir = ( defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR : ABSPATH . 'wp-content' ) . '/cache/uwb-ratelimit';
+		if ( ! is_dir( $dir ) ) {
+			if ( ! @mkdir( $dir, 0755, true ) && ! is_dir( $dir ) ) {
+				return false;
+			}
+			@file_put_contents( $dir . '/.htaccess', "Deny from all\n" );
+		}
+
+		$file = $dir . '/' . $ip_hash . '_' . $bucket;
+
+		// Short-circuit if this IP already exceeded the limit in the current 10s bucket
+		clearstatcache( true, $file );
+		$current = @filesize( $file );
+		if ( $current !== false && $current >= $max_req ) {
+			return true;
+		}
+
+		// Atomic O_APPEND without LOCK_EX avoids flock() blocking/deadlocks under DDoS concurrency
+		@file_put_contents( $file, '1', FILE_APPEND );
+		clearstatcache( true, $file );
+		$count = (int) @filesize( $file );
+
+		// Probabilistic lazy cleanup (~0.5% of requests) for expired bucket files (>60s old)
+		if ( mt_rand( 1, 200 ) === 1 ) {
+			self::cleanup_old_ratelimit_files( $dir );
+		}
 
 		return $count > $max_req;
+	}
+
+	/**
+	 * Remove expired rate-limit bucket files older than 60 seconds.
+	 */
+	private static function cleanup_old_ratelimit_files( string $dir ): void {
+		$cutoff = time() - 60;
+		$handle = @opendir( $dir );
+		if ( ! $handle ) {
+			return;
+		}
+		$checked = 0;
+		while ( ( $entry = readdir( $handle ) ) !== false ) {
+			if ( $entry === '.' || $entry === '..' || $entry === '.htaccess' ) {
+				continue;
+			}
+			$path = $dir . '/' . $entry;
+			if ( @filemtime( $path ) < $cutoff ) {
+				@unlink( $path );
+			}
+			if ( ++$checked >= 500 ) {
+				break; // Cap per-request cleanup work
+			}
+		}
+		closedir( $handle );
 	}
 
 	/**
