@@ -104,8 +104,8 @@ class Activation {
             'uwb_antibot_rate_limit_max'      => 5,
             'uwb_antibot_404_enabled'         => 1,
             'uwb_antibot_404_max'             => 10,
-            'uwb_antibot_block_bad_bots'      => 1,
-            'uwb_antibot_cookie_ttl'          => 1,
+            'uwb_antibot_block_bad_bots'        => 1,
+            'uwb_antibot_cookie_ttl_minutes'    => 60,
         );
 
         $to_set = array();

@@ -24,6 +24,27 @@ $bad_bots_on   = (int) Options::get( 'uwb_antibot_block_bad_bots', 1 );
 		</p>
 
 		<?php
+		$cookie_ttl_min = (int) Options::get( 'uwb_antibot_cookie_ttl_minutes', 0 );
+		if ( $cookie_ttl_min <= 0 ) {
+			$cookie_ttl_min = max( 1, (int) Options::get( 'uwb_antibot_cookie_ttl', 1 ) * 60 );
+		}
+		?>
+		<div class="uwb-form-group">
+			<label for="uwb_antibot_cookie_ttl_minutes">Verified Human Cookie TTL (Minutes)</label>
+			<input type="number" min="1" max="10080" name="uwb_antibot_cookie_ttl_minutes" id="uwb_antibot_cookie_ttl_minutes" value="<?php echo esc_attr( $cookie_ttl_min ); ?>" />
+			<p class="description">
+				Thời gian lưu cookie đã vượt qua JS Challenge (tính bằng phút, mặc định: <code>60</code> phút).<br>
+				<strong>Chọn nhanh:</strong>
+				<button type="button" class="button button-small uwb-quick-fill" data-target="#uwb_antibot_cookie_ttl_minutes" data-val="1">1 phút</button>
+				<button type="button" class="button button-small uwb-quick-fill" data-target="#uwb_antibot_cookie_ttl_minutes" data-val="10">10 phút</button>
+				<button type="button" class="button button-small uwb-quick-fill" data-target="#uwb_antibot_cookie_ttl_minutes" data-val="15">15 phút</button>
+				<button type="button" class="button button-small uwb-quick-fill" data-target="#uwb_antibot_cookie_ttl_minutes" data-val="30">30 phút</button>
+				<button type="button" class="button button-small uwb-quick-fill" data-target="#uwb_antibot_cookie_ttl_minutes" data-val="60">1 tiếng</button>
+				<button type="button" class="button button-small uwb-quick-fill" data-target="#uwb_antibot_cookie_ttl_minutes" data-val="1440">24 tiếng</button>
+			</p>
+		</div>
+
+		<?php
 		$this->render_toggle_switch(
 			'uwb_antibot_challenge_search',
 			'Challenge Search Queries (?s=)',
@@ -108,15 +129,9 @@ $bad_bots_on   = (int) Options::get( 'uwb_antibot_block_bad_bots', 1 );
 			<textarea name="uwb_antibot_whitelist_ips" id="uwb_antibot_whitelist_ips" rows="4" placeholder="1.2.3.4&#10;10.0.0.0/24"><?php echo esc_textarea( Options::get( 'uwb_antibot_whitelist_ips', '' ) ); ?></textarea>
 		</div>
 
-		<div class="uwb-form-group">
+		<div class="uwb-form-group" style="margin-bottom:0;">
 			<label for="uwb_antibot_exclude_paths">Excluded URL Paths (one per line)</label>
 			<textarea name="uwb_antibot_exclude_paths" id="uwb_antibot_exclude_paths" rows="4" placeholder="/checkout&#10;/my-account&#10;/webhook"><?php echo esc_textarea( Options::get( 'uwb_antibot_exclude_paths', '' ) ); ?></textarea>
-		</div>
-
-		<div class="uwb-form-group" style="margin-bottom:0;">
-			<label for="uwb_antibot_cookie_ttl">Verified Human Cookie TTL (Hours)</label>
-			<input type="number" min="1" max="168" name="uwb_antibot_cookie_ttl" id="uwb_antibot_cookie_ttl" value="<?php echo esc_attr( Options::get( 'uwb_antibot_cookie_ttl', 1 ) ); ?>" />
-			<p class="description">Mặc định: <code>1</code> giờ. Thời gian lưu cookie đã vượt qua JS Challenge.</p>
 		</div>
 
 		<?php $this->render_module_banner_end(); ?>

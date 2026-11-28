@@ -353,6 +353,7 @@ class Admin {
         register_setting( 'uwb_settings_group', 'uwb_antibot_whitelist_ips', 'sanitize_textarea_field' );
         register_setting( 'uwb_settings_group', 'uwb_antibot_exclude_paths', 'sanitize_textarea_field' );
         register_setting( 'uwb_settings_group', 'uwb_antibot_cookie_ttl', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_cookie_ttl_minutes', 'intval' );
 
         // Intercept options.php saves for uwb_settings_group and batch into `uwb_settings`
         if ( isset( $_POST['option_page'] ) && $_POST['option_page'] === 'uwb_settings_group' ) {

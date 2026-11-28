@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.37
+Stable tag: 5.4.38
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.38 =
+* UI/UX: Move Verified Human Cookie TTL to the top of Anti-Bot & DDoS Shield settings, switch unit to minutes (`uwb_antibot_cookie_ttl_minutes`, default 60), and add quick-select preset buttons (1m, 10m, 15m, 30m, 1h, 24h).
 
 = 5.4.37 =
 * Fix/UI: Guarantee JS Challenge & 403 block responses are never cached (`$GLOBALS['uwb_do_not_cache']`, `DONOTCACHEPAGE`, `X-LiteSpeed-Cache-Control: no-cache`), set recommended Anti-Bot defaults (`uwb_antibot_enabled=0`, sub-toggles ON, threshold `2`, rate limit `5`, 404 limit `10`, TTL `1`h), and align Anti-Bot & DDoS Shield UI layout, typography, and show/hide toggles with Cache Module.

@@ -637,6 +637,16 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                 }
             });
 
+            // Quick-fill buttons for numeric inputs (e.g. Cookie TTL presets)
+            $(document).on('click', '.uwb-quick-fill', function(e) {
+                e.preventDefault();
+                var target = $(this).data('target');
+                var val = $(this).data('val');
+                if (target) {
+                    $(target).val(val).trigger('change');
+                }
+            });
+
             // Toggle Switches interactive handler
             $(document).on('change', '.uwb-toggle-input', function() {
                 var $container = $(this).closest('.uwb-toggle-container');

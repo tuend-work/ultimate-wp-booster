@@ -688,10 +688,15 @@ class AntiBotProtection {
 	 * while real browsers execute JS, set the signed cookie, and reload cleanly.
 	 */
 	private static function serve_js_challenge( string $ip, string $user_agent ): void {
-		$ttl_hours = max( 1, (int) Options::get( 'uwb_antibot_cookie_ttl', 1 ) );
-		$expires   = time() + ( $ttl_hours * HOUR_IN_SECONDS );
-		$sig       = hash_hmac( 'sha256', $ip . '|' . $user_agent . '|' . $expires, self::get_secret() );
-		$token     = $expires . '.' . $sig;
+		$ttl_minutes = (int) Options::get( 'uwb_antibot_cookie_ttl_minutes', 0 );
+		if ( $ttl_minutes <= 0 ) {
+			$legacy_hours = (int) Options::get( 'uwb_antibot_cookie_ttl', 1 );
+			$ttl_minutes  = max( 1, $legacy_hours * 60 );
+		}
+		$ttl_seconds = $ttl_minutes * MINUTE_IN_SECONDS;
+		$expires     = time() + $ttl_seconds;
+		$sig         = hash_hmac( 'sha256', $ip . '|' . $user_agent . '|' . $expires, self::get_secret() );
+		$token       = $expires . '.' . $sig;
 
 		// Split token into two parts so trivial regex scrapers cannot extract it without JS
 		$mid   = (int) floor( strlen( $token ) / 2 );
@@ -704,7 +709,7 @@ class AntiBotProtection {
 		header( 'Content-Type: text/html; charset=UTF-8', true );
 
 		$cookie_name = self::COOKIE_NAME;
-		$max_age     = $ttl_hours * 3600;
+		$max_age     = $ttl_seconds;
 		?>
 <!DOCTYPE html>
 <html lang="vi">
