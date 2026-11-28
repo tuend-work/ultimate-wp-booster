@@ -7,6 +7,18 @@ use Ultimate_WP_Booster\Engine\Options\Options;
 
 class Activation {
 
+    private static function fallback_redis_prefix(): string {
+        $host = function_exists( 'home_url' ) && function_exists( 'wp_parse_url' )
+            ? (string) wp_parse_url( home_url(), PHP_URL_HOST )
+            : (string) ( $_SERVER['HTTP_HOST'] ?? 'wpuwb' );
+        $clean = preg_replace( '/[^a-z0-9]/', '', strtolower( str_replace( '.', '', $host ) ) );
+        $part  = substr( $clean !== '' ? $clean : 'wpuwb', 0, 5 );
+        $rand  = function_exists( 'wp_generate_password' )
+            ? strtolower( wp_generate_password( 5, false, false ) )
+            : substr( bin2hex( random_bytes( 3 ) ), 0, 5 );
+        return $part . '_' . $rand;
+    }
+
     public static function activate_plugin() {
         self::activate();
     }
@@ -79,7 +91,9 @@ class Activation {
             'uwb_delay_js_exclusions'         => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill\nnoscript\nuwb-lazy",
             'uwb_tuning_js_excludes'          => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill",
             'uwb_tuning_js_defer_excludes'    => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill",
-            'uwb_redis_prefix'                => Options::generate_redis_prefix(),
+            'uwb_redis_prefix'                => method_exists( Options::class, 'generate_redis_prefix' )
+                ? Options::generate_redis_prefix()
+                : self::fallback_redis_prefix(),
         );
 
         $to_set = array();

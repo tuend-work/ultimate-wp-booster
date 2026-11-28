@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.29
+Stable tag: 5.4.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.30 =
+* Fix: Guard `Options::generate_redis_prefix()` with `method_exists()` and fallback in `Activation.php` so in-process GitHub self-updates never fail when an older `Options` class is already loaded in memory.
 
 = 5.4.29 =
 * UI/Cleanup: Remove unused `uwb_auto_collect_params` and `uwb_collected_params` options, shorten `Serve Cache for Strange Query Strings` select labels to prevent truncation, and show `Ignored Query Parameters` only when strange query string caching is disabled.
