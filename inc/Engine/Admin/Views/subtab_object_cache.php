@@ -373,8 +373,9 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                     <!-- Key Prefix / Salt Setting -->
                                     <div id="uwb-oc-prefix-group" class="uwb-form-group">
                                         <label for="uwb_redis_prefix">Redis Key Prefix / Salt</label>
-                                        <input type="text" name="uwb_redis_prefix" id="uwb_redis_prefix" placeholder="uwb_oc:" value="<?php echo esc_attr( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_prefix', 'uwb_oc:' ) ); ?>" />
-                                        <p class="description">Prefix to avoid conflicts with other sites sharing the same Redis database. Default is <code>uwb_oc:</code>.</p>
+                                        <?php $redis_prefix_val = \Ultimate_WP_Booster\Engine\Options\Options::get_or_init_redis_prefix(); ?>
+                                        <input type="text" name="uwb_redis_prefix" id="uwb_redis_prefix" placeholder="<?php echo esc_attr( $redis_prefix_val ); ?>" value="<?php echo esc_attr( $redis_prefix_val ); ?>" />
+                                        <p class="description">Prefix to avoid conflicts with other sites sharing the same Redis database. Auto-generated per domain if left empty.</p>
                                     </div>
 
                                     <!-- Redis Connection Timeouts and retry interval -->

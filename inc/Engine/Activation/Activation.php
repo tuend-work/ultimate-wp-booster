@@ -79,6 +79,7 @@ class Activation {
             'uwb_delay_js_exclusions'         => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill\nnoscript\nuwb-lazy",
             'uwb_tuning_js_excludes'          => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill",
             'uwb_tuning_js_defer_excludes'    => "jquery.js\njquery.min.js\njquery-migrate\nwp-i18n\nwp-hooks\nwp-polyfill",
+            'uwb_redis_prefix'                => Options::generate_redis_prefix(),
         );
 
         $to_set = array();

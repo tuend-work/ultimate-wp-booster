@@ -360,7 +360,7 @@ class CacheManager {
             'redis_socket'             => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_socket', '/var/run/redis/redis.sock' ),
             'redis_password'           => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_password', '' ),
             'redis_db'                 => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_db', 0 ) ),
-            'redis_prefix'             => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_redis_prefix', 'uwb_oc:' ),
+            'redis_prefix'             => \Ultimate_WP_Booster\Engine\Options\Options::get_or_init_redis_prefix(),
             'html_minify'                 => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_html_minify', 0 ) ),
             'html_remove_qs'              => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_html_remove_qs', 0 ) ),
             'html_remove_gfonts'          => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_html_remove_gfonts', 0 ) ),

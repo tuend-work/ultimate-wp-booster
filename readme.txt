@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.27
+Stable tag: 5.4.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.28 =
+* Feat: Auto-generate default Redis Key Prefix / Salt (`uwb_redis_prefix`) in `{first_5_domain_chars}_{5_random_chars}` format.
 
 = 5.4.27 =
 * Fix: Resolve `ultimate_wp_render_dashboard` callback in `Ultimate_WP_Booster\Engine\Admin` namespace when registering the parent admin menu page.

@@ -196,6 +196,44 @@ class Options {
 	}
 
 	/**
+	 * Generate a default Redis key prefix: {first 5 chars of domain without dots}_{5 random chars}.
+	 */
+	public static function generate_redis_prefix(): string {
+		$host = '';
+		if ( function_exists( 'home_url' ) && function_exists( 'wp_parse_url' ) ) {
+			$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		}
+		if ( $host === '' && isset( $_SERVER['HTTP_HOST'] ) ) {
+			$host = (string) $_SERVER['HTTP_HOST'];
+		}
+
+		$clean_domain = preg_replace( '/[^a-z0-9]/', '', strtolower( str_replace( '.', '', $host ) ) );
+		$domain_part  = substr( $clean_domain !== '' ? $clean_domain : 'wpuwb', 0, 5 );
+
+		if ( function_exists( 'wp_generate_password' ) ) {
+			$rand_part = strtolower( wp_generate_password( 5, false, false ) );
+		} else {
+			$rand_part = substr( bin2hex( random_bytes( 3 ) ), 0, 5 );
+		}
+
+		return $domain_part . '_' . $rand_part;
+	}
+
+	/**
+	 * Return the configured Redis key prefix, generating and persisting a default if unset/empty.
+	 */
+	public static function get_or_init_redis_prefix(): string {
+		$val = self::get( 'uwb_redis_prefix', '' );
+		if ( is_string( $val ) && $val !== '' ) {
+			return $val;
+		}
+
+		$generated = self::generate_redis_prefix();
+		self::set( 'uwb_redis_prefix', $generated );
+		return $generated;
+	}
+
+	/**
 	 * Migrate legacy individual uwb_* rows from wp_options into `uwb_settings`
 	 * and remove the migrated individual rows.
 	 */
