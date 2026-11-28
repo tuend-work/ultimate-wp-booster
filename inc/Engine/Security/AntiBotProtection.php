@@ -1,0 +1,494 @@
+<?php
+namespace Ultimate_WP_Booster\Engine\Security;
+
+use Ultimate_WP_Booster\Engine\Options\Options;
+
+defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
+
+/**
+ * AntiBotProtection — Lightweight L7 DDoS & Bot Flood Shield with SEO-safe
+ * Forward-Confirmed Reverse DNS (FCrDNS) verification for search engine crawlers.
+ *
+ * Runs at `plugins_loaded` priority 1 before heavy plugins/themes/DB queries load.
+ */
+class AntiBotProtection {
+
+	private const COOKIE_NAME = 'uwb_human_v1';
+
+	/**
+	 * Default abusive scraper / scanner User-Agent tokens (substring match, case-insensitive).
+	 */
+	public const DEFAULT_BAD_BOTS = "MJ12bot\nSemrushBot\nAhrefsBot\nDotBot\nBLEXBot\nBytespider\nPetalBot\nDataForSeoBot\nSogou\nBarkrowler";
+
+	/**
+	 * Supported search engine crawlers for FCrDNS verification.
+	 * Maps UA regex => allowed reverse-DNS hostname suffix regex.
+	 */
+	private const VERIFIED_CRAWLERS = array(
+		'/Googlebot|Google-InspectionTool|Storebot-Google|Mediapartners-Google|AdsBot-Google|GoogleOther|Google-Extended/i' => '/\.google(bot)?\.com$/i',
+		'/bingbot|msnbot|BingPreview|adidxbot/i' => '/\.search\.msn\.com$/i',
+		'/Applebot/i' => '/\.applebot\.apple\.com$/i',
+		'/YandexBot|YandexImages|YandexMobileBot/i' => '/\.yandex\.(ru|net|com)$/i',
+	);
+
+	/**
+	 * Entry point hooked to `plugins_loaded` (priority 1).
+	 */
+	public static function handle_request(): void {
+		if ( ! (int) Options::get( 'uwb_antibot_enabled', 0 ) ) {
+			return;
+		}
+
+		if ( self::should_bypass_system_request() ) {
+			return;
+		}
+
+		$uri        = $_SERVER['REQUEST_URI'] ?? '';
+		$query_str  = $_SERVER['QUERY_STRING'] ?? '';
+		$client_ip  = self::get_client_ip();
+		$user_agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+
+		// 1. Whitelisted IPs (admin-configured CIDR/IPs or local server)
+		if ( self::is_ip_whitelisted( $client_ip ) ) {
+			return;
+		}
+
+		// 2. Excluded URL paths
+		if ( self::is_path_excluded( $uri ) ) {
+			return;
+		}
+
+		// 3. Internal UWB Preloader bypass
+		if ( self::is_internal_preloader( $user_agent ) ) {
+			return;
+		}
+
+		// 4. Verify legitimate search engine crawlers (SEO protection via FCrDNS)
+		if ( self::is_verified_search_bot( $client_ip, $user_agent ) ) {
+			return;
+		}
+
+		// 5. Block empty User-Agent or known bad bots / scrapers immediately
+		if ( (int) Options::get( 'uwb_antibot_block_bad_bots', 1 ) && self::is_bad_bot( $user_agent ) ) {
+			self::send_block_response( 403, 'Access denied.' );
+		}
+
+		// 6. Check if the user already holds a valid signed human-pass cookie
+		if ( self::has_valid_human_cookie( $client_ip, $user_agent ) ) {
+			return;
+		}
+
+		// 7. Determine if request targets heavy dynamic URLs or exceeds L7 burst rate limit
+		$is_suspicious = self::is_suspicious_dynamic_request( $uri, $query_str );
+		$rate_exceeded = (int) Options::get( 'uwb_antibot_rate_limit_enabled', 1 )
+			&& self::is_rate_limit_exceeded( $client_ip );
+
+		if ( ! $is_suspicious && ! $rate_exceeded ) {
+			return;
+		}
+
+		// 8. Serve SEO-safe JS Challenge (HTTP 429 + noindex so bots never index challenge HTML)
+		self::serve_js_challenge( $client_ip, $user_agent );
+	}
+
+	/**
+	 * Bypass admin, AJAX, REST, CRON, CLI, POST, logged-in users, robots.txt, and XML sitemaps.
+	 */
+	private static function should_bypass_system_request(): bool {
+		if ( PHP_SAPI === 'cli' || defined( 'WP_CLI' ) || defined( 'DOING_CRON' ) || defined( 'DOING_AJAX' ) ) {
+			return true;
+		}
+
+		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return true;
+		}
+
+		if ( strtoupper( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) === 'POST' ) {
+			return true;
+		}
+
+		// Check WP logged-in cookie early (is_user_logged_in() isn't always reliable before init)
+		foreach ( $_COOKIE as $c_name => $c_val ) {
+			if ( strpos( $c_name, 'wordpress_logged_in_' ) === 0 && ! empty( $c_val ) ) {
+				return true;
+			}
+		}
+
+		$uri = $_SERVER['REQUEST_URI'] ?? '';
+		$system_paths = array( 'wp-admin', 'wp-login.php', 'wp-cron.php', 'wp-json', 'wc-ajax', 'xmlrpc.php', 'admin-ajax.php', 'robots.txt', 'ads.txt', '.well-known/' );
+		foreach ( $system_paths as $path ) {
+			if ( stripos( $uri, $path ) !== false ) {
+				return true;
+			}
+		}
+
+		// Always allow XML sitemaps & XSL stylesheets for SEO
+		if ( preg_match( '/sitemap[^\/]*\.(xml|xsl)(\?|$)/i', $uri ) ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Extract real client IP behind Cloudflare / reverse proxies.
+	 */
+	public static function get_client_ip(): string {
+		$headers = array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR' );
+		foreach ( $headers as $header ) {
+			if ( empty( $_SERVER[ $header ] ) ) {
+				continue;
+			}
+			$raw = (string) $_SERVER[ $header ];
+			// X-Forwarded-For can contain a comma-separated list; first IP is the client
+			$ip = trim( explode( ',', $raw )[0] );
+			if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+				return $ip;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Check if the IP matches loopback or admin-configured whitelist (supports CIDR).
+	 */
+	private static function is_ip_whitelisted( string $ip ): bool {
+		if ( $ip === '' || $ip === '127.0.0.1' || $ip === '::1' ) {
+			return true;
+		}
+
+		if ( ! empty( $_SERVER['SERVER_ADDR'] ) && $ip === $_SERVER['SERVER_ADDR'] ) {
+			return true;
+		}
+
+		$raw = (string) Options::get( 'uwb_antibot_whitelist_ips', '' );
+		if ( $raw === '' ) {
+			return false;
+		}
+
+		$lines = array_filter( array_map( 'trim', explode( "\n", $raw ) ) );
+		foreach ( $lines as $rule ) {
+			if ( strpos( $rule, '/' ) !== false ) {
+				if ( self::ip_in_cidr( $ip, $rule ) ) {
+					return true;
+				}
+			} elseif ( $ip === $rule ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * IPv4/IPv6 CIDR matching.
+	 */
+	private static function ip_in_cidr( string $ip, string $cidr ): bool {
+		list( $subnet, $bits ) = array_pad( explode( '/', $cidr, 2 ), 2, null );
+		$ip_bin     = @inet_pton( $ip );
+		$subnet_bin = @inet_pton( $subnet );
+		if ( $ip_bin === false || $subnet_bin === false || strlen( $ip_bin ) !== strlen( $subnet_bin ) ) {
+			return false;
+		}
+
+		$bits = (int) $bits;
+		$max  = strlen( $ip_bin ) * 8;
+		if ( $bits < 0 || $bits > $max ) {
+			return false;
+		}
+
+		$bytes = intdiv( $bits, 8 );
+		$rem   = $bits % 8;
+
+		if ( $bytes > 0 && substr( $ip_bin, 0, $bytes ) !== substr( $subnet_bin, 0, $bytes ) ) {
+			return false;
+		}
+		if ( $rem > 0 ) {
+			$mask = ( 0xFF << ( 8 - $rem ) ) & 0xFF;
+			if ( ( ord( $ip_bin[ $bytes ] ) & $mask ) !== ( ord( $subnet_bin[ $bytes ] ) & $mask ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Check excluded URI paths configured by admin.
+	 */
+	private static function is_path_excluded( string $uri ): bool {
+		$raw = (string) Options::get( 'uwb_antibot_exclude_paths', '' );
+		if ( $raw === '' ) {
+			return false;
+		}
+		$lines = array_filter( array_map( 'trim', explode( "\n", $raw ) ) );
+		foreach ( $lines as $pattern ) {
+			if ( $pattern !== '' && stripos( $uri, $pattern ) !== false ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Allow UWB's own Sitemap Preloader requests.
+	 */
+	private static function is_internal_preloader( string $user_agent ): bool {
+		if ( isset( $_SERVER['HTTP_X_UWB_PRELOAD'] ) ) {
+			$secret = (string) Options::get( 'uwb_preload_secret_key', '' );
+			if ( $secret !== '' && hash_equals( $secret, (string) $_SERVER['HTTP_X_UWB_PRELOAD'] ) ) {
+				return true;
+			}
+		}
+		return stripos( $user_agent, 'UWB-Preloader' ) !== false;
+	}
+
+	/**
+	 * Verify search engine crawlers using Forward-Confirmed Reverse DNS (FCrDNS)
+	 * supporting both IPv4 (A) and IPv6 (AAAA) records, cached via transients.
+	 */
+	public static function is_verified_search_bot( string $ip, string $user_agent ): bool {
+		if ( $ip === '' || $user_agent === '' ) {
+			return false;
+		}
+
+		$expected_host_regex = null;
+		foreach ( self::VERIFIED_CRAWLERS as $ua_regex => $host_regex ) {
+			if ( preg_match( $ua_regex, $user_agent ) ) {
+				$expected_host_regex = $host_regex;
+				break;
+			}
+		}
+
+		if ( $expected_host_regex === null ) {
+			return false;
+		}
+
+		$cache_key = 'uwb_vbot_' . md5( $ip );
+		$cached    = get_transient( $cache_key );
+		if ( $cached !== false ) {
+			return ( $cached === 'yes' );
+		}
+
+		// Step 1: Reverse DNS lookup
+		$hostname = @gethostbyaddr( $ip );
+		if ( ! $hostname || $hostname === $ip || ! preg_match( $expected_host_regex, $hostname ) ) {
+			set_transient( $cache_key, 'no', 6 * HOUR_IN_SECONDS );
+			return false;
+		}
+
+		// Step 2: Forward DNS lookup (supports multiple A and AAAA records)
+		$matched = false;
+		if ( function_exists( 'dns_get_record' ) ) {
+			$records = @dns_get_record( $hostname, DNS_A | DNS_AAAA );
+			if ( is_array( $records ) ) {
+				foreach ( $records as $rec ) {
+					$rec_ip = $rec['ip'] ?? $rec['ipv6'] ?? '';
+					if ( $rec_ip !== '' && strcasecmp( $rec_ip, $ip ) === 0 ) {
+						$matched = true;
+						break;
+					}
+				}
+			}
+		}
+
+		if ( ! $matched ) {
+			$resolved = @gethostbyname( $hostname );
+			if ( $resolved && strcasecmp( $resolved, $ip ) === 0 ) {
+				$matched = true;
+			}
+		}
+
+		set_transient( $cache_key, $matched ? 'yes' : 'no', ( $matched ? 24 : 6 ) * HOUR_IN_SECONDS );
+		return $matched;
+	}
+
+	/**
+	 * Detect empty User-Agent or known abusive scrapers.
+	 */
+	private static function is_bad_bot( string $user_agent ): bool {
+		$ua = trim( $user_agent );
+		if ( $ua === '' ) {
+			return true;
+		}
+
+		$list = (string) Options::get( 'uwb_antibot_bad_bots_list', self::DEFAULT_BAD_BOTS );
+		$bots = array_filter( array_map( 'trim', explode( "\n", $list ) ) );
+		foreach ( $bots as $bot ) {
+			if ( $bot !== '' && stripos( $ua, $bot ) !== false ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Check if the current request hits resource-heavy dynamic endpoints.
+	 */
+	private static function is_suspicious_dynamic_request( string $uri, string $query_str ): bool {
+		// A. Site search (?s=)
+		if ( (int) Options::get( 'uwb_antibot_challenge_search', 1 ) && isset( $_GET['s'] ) ) {
+			return true;
+		}
+
+		// B. Heavy product/attribute filters (WooCommerce, YITH, pa_*, min_price, etc.)
+		if ( (int) Options::get( 'uwb_antibot_challenge_filters', 1 ) ) {
+			if ( isset( $_GET['yith_wcan'] ) || preg_match( '/(^|&)(filter_|query_type_|pa_|min_price=|max_price=|rating_filter=|yith_)/i', $query_str ) ) {
+				return true;
+			}
+		}
+
+		// C. Deep pagination (/page/10+, ?paged=10+)
+		if ( (int) Options::get( 'uwb_antibot_challenge_deep_page', 1 ) ) {
+			$threshold = max( 2, (int) Options::get( 'uwb_antibot_deep_page_threshold', 10 ) );
+			if ( preg_match( '#/page/([0-9]+)/?#', $uri, $m ) && (int) $m[1] >= $threshold ) {
+				return true;
+			}
+			if ( isset( $_GET['paged'] ) && (int) $_GET['paged'] >= $threshold ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Lightweight 10-second sliding-window rate limiter per IP using transients.
+	 */
+	private static function is_rate_limit_exceeded( string $ip ): bool {
+		if ( $ip === '' ) {
+			return false;
+		}
+
+		$max_req = max( 5, (int) Options::get( 'uwb_antibot_rate_limit_max', 30 ) );
+		$window  = 10; // seconds
+		$bucket  = (int) floor( time() / $window );
+		$key     = 'uwb_rl_' . md5( $ip . '_' . $bucket );
+
+		$count = (int) get_transient( $key );
+		$count++;
+		set_transient( $key, $count, $window + 2 );
+
+		return $count > $max_req;
+	}
+
+	/**
+	 * Validate signed human-pass cookie (`{expires}.{hmac}`).
+	 */
+	private static function has_valid_human_cookie( string $ip, string $user_agent ): bool {
+		if ( empty( $_COOKIE[ self::COOKIE_NAME ] ) ) {
+			return false;
+		}
+
+		$raw   = (string) $_COOKIE[ self::COOKIE_NAME ];
+		$parts = explode( '.', $raw, 2 );
+		if ( count( $parts ) !== 2 ) {
+			return false;
+		}
+
+		$expires = (int) $parts[0];
+		$sig     = $parts[1];
+		if ( $expires < time() ) {
+			return false;
+		}
+
+		$secret   = self::get_secret();
+		$expected = hash_hmac( 'sha256', $ip . '|' . $user_agent . '|' . $expires, $secret );
+
+		return hash_equals( $expected, $sig );
+	}
+
+	/**
+	 * Return or lazily generate a per-site secret key for HMAC cookie signing.
+	 */
+	private static function get_secret(): string {
+		$secret = (string) Options::get( 'uwb_antibot_secret', '' );
+		if ( $secret !== '' ) {
+			return $secret;
+		}
+
+		$secret = function_exists( 'wp_generate_password' )
+			? wp_generate_password( 32, true, true )
+			: bin2hex( random_bytes( 16 ) );
+		Options::set( 'uwb_antibot_secret', $secret );
+		return $secret;
+	}
+
+	/**
+	 * Immediately terminate bad bot requests without loading theme/DB.
+	 */
+	private static function send_block_response( int $status, string $message ): void {
+		status_header( $status );
+		header( 'X-Robots-Tag: noindex, nofollow', true );
+		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0', true );
+		header( 'Content-Type: text/plain; charset=UTF-8', true );
+		echo $message;
+		exit;
+	}
+
+	/**
+	 * Render SEO-safe JS Challenge using HTTP 429 + noindex so search engines never index it,
+	 * while real browsers execute JS, set the signed cookie, and reload cleanly.
+	 */
+	private static function serve_js_challenge( string $ip, string $user_agent ): void {
+		$ttl_hours = max( 1, (int) Options::get( 'uwb_antibot_cookie_ttl', 12 ) );
+		$expires   = time() + ( $ttl_hours * HOUR_IN_SECONDS );
+		$sig       = hash_hmac( 'sha256', $ip . '|' . $user_agent . '|' . $expires, self::get_secret() );
+		$token     = $expires . '.' . $sig;
+
+		// Split token into two parts so trivial regex scrapers cannot extract it without JS
+		$mid   = (int) floor( strlen( $token ) / 2 );
+		$part1 = substr( $token, 0, $mid );
+		$part2 = substr( $token, $mid );
+
+		status_header( 429 );
+		header( 'Retry-After: 3', true );
+		header( 'X-Robots-Tag: noindex, nofollow', true );
+		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0', true );
+		header( 'Content-Type: text/html; charset=UTF-8', true );
+
+		$cookie_name = self::COOKIE_NAME;
+		$max_age     = $ttl_hours * 3600;
+		?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Đang kiểm tra kết nối...</title>
+	<style>
+		body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #334155; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+		.box { background: #fff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; max-width: 420px; }
+		.spinner { border: 4px solid #e2e8f0; border-top: 4px solid #2563eb; border-radius: 50%; width: 42px; height: 42px; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+		@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+		h2 { font-size: 1.2rem; margin: 0 0 10px; }
+		p { font-size: 0.9rem; color: #64748b; margin: 0; line-height: 1.5; }
+	</style>
+</head>
+<body>
+	<div class="box">
+		<div class="spinner"></div>
+		<h2>Đang kiểm tra trình duyệt</h2>
+		<p>Hệ thống đang xác minh kết nối an toàn để chống quá tải máy chủ. Vui lòng đợi trong giây lát...</p>
+	</div>
+	<script>
+		(function() {
+			var p1 = <?php echo wp_json_encode( $part1 ); ?>;
+			var p2 = <?php echo wp_json_encode( $part2 ); ?>;
+			var cName = <?php echo wp_json_encode( $cookie_name ); ?>;
+			var maxAge = <?php echo (int) $max_age; ?>;
+			setTimeout(function() {
+				var val = p1 + p2;
+				var secure = window.location.protocol === 'https:' ? ';Secure' : '';
+				document.cookie = cName + '=' + val + ';Max-Age=' + maxAge + ';path=/;SameSite=Lax' + secure;
+				window.location.reload();
+			}, 450);
+		})();
+	</script>
+</body>
+</html>
+		<?php
+		exit;
+	}
+}

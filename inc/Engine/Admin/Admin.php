@@ -337,6 +337,20 @@ class Admin {
         register_setting( 'uwb_settings_group', 'uwb_general_limit_post_revisions', 'sanitize_text_field' );
         register_setting( 'uwb_settings_group', 'uwb_general_autosave_interval', 'sanitize_text_field' );
 
+        // Anti-Bot & DDoS Shield Settings
+        register_setting( 'uwb_settings_group', 'uwb_antibot_enabled', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_challenge_search', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_challenge_filters', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_challenge_deep_page', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_deep_page_threshold', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_rate_limit_enabled', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_rate_limit_max', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_block_bad_bots', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_bad_bots_list', 'sanitize_textarea_field' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_whitelist_ips', 'sanitize_textarea_field' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_exclude_paths', 'sanitize_textarea_field' );
+        register_setting( 'uwb_settings_group', 'uwb_antibot_cookie_ttl', 'intval' );
+
         // Intercept options.php saves for uwb_settings_group and batch into `uwb_settings`
         if ( isset( $_POST['option_page'] ) && $_POST['option_page'] === 'uwb_settings_group' ) {
             Options::begin_batch();
@@ -1245,6 +1259,7 @@ class Admin {
         include __DIR__ . '/Views/tab_advanced_nav.php';
         include __DIR__ . '/Views/subtab_advanced_debug.php';
         include __DIR__ . '/Views/subtab_plugin_load_manager.php';
+        include __DIR__ . '/Views/subtab_anti_bot.php';
         echo '</div>';
 
         include __DIR__ . '/Views/page_shell_close.php';
