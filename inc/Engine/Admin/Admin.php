@@ -307,6 +307,10 @@ class Admin {
         register_setting( 'uwb_settings_group', 'uwb_heartbeat_interval', 'intval' );
         register_setting( 'uwb_settings_group', 'uwb_preconnect_domains', 'sanitize_textarea_field' );
         register_setting( 'uwb_settings_group', 'uwb_preload_fonts', 'sanitize_textarea_field' );
+        register_setting( 'uwb_settings_group', 'uwb_early_hints_enabled', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_early_hints_preconnect', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_early_hints_fonts', 'intval' );
+        register_setting( 'uwb_settings_group', 'uwb_early_hints_custom_urls', 'sanitize_textarea_field' );
         register_setting( 'uwb_settings_group', 'uwb_delay_js', 'intval' );
         register_setting( 'uwb_settings_group', 'uwb_delay_js_exclusions', 'sanitize_textarea_field' );
         register_setting( 'uwb_settings_group', 'uwb_debug_mode', 'intval' );

@@ -69,6 +69,7 @@ if ( ! function_exists( 'uwb_init_preload_secret_key' ) ) {
 // 6. Early Anti-Bot & L7 DDoS Shield (runs at priority 1 before themes/plugins load)
 add_action( 'plugins_loaded', array( \Ultimate_WP_Booster\Engine\Security\AntiBotProtection::class, 'handle_request' ), 1 );
 add_action( 'template_redirect', array( \Ultimate_WP_Booster\Engine\Security\AntiBotProtection::class, 'handle_template_redirect' ), 1 );
+add_action( 'template_redirect', array( \Ultimate_WP_Booster\Engine\Optimization\EarlyHints::class, 'send_headers' ), 5 );
 
 /**
  * Initialize Ultimate WP Booster plugin execution.

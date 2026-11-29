@@ -54,6 +54,44 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
                                 ?>
                                 <?php $this->render_module_banner_end(); ?>
                                 </div>
+
+                                <!-- HTTP 103 Early Hints Card -->
+                                <div style="background:#f8fafc; border:1px solid var(--uwb-border); border-radius:12px; padding:24px; margin-bottom:24px;">
+                                    <?php
+                                    $this->render_submodule_header(
+                                        'uwb_early_hints_enabled',
+                                        'HTTP 103 Early Hints',
+                                        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+                                        0
+                                    );
+                                    ?>
+                                    <p style="color:var(--uwb-text-muted); margin-top:0; margin-bottom:20px; font-size:13px; line-height:1.5;">
+                                        Gửi các HTTP <code>Link:</code> header (hỗ trợ <strong>Cloudflare Early Hints</strong>, <strong>LiteSpeed</strong>, <strong>Nginx</strong>, <strong>Apache mod_http2</strong> và <strong>FrankenPHP 103</strong>) để trình duyệt tải trước font/CSS/JS/preconnect ngay trong lúc chờ server xử lý HTML.
+                                    </p>
+                                    <?php
+                                    $this->render_toggle_switch(
+                                        'uwb_early_hints_preconnect',
+                                        'Include Preconnect Domains',
+                                        'Tự động gửi header <code>rel=preconnect</code> cho danh sách domain trong mục <strong>Preconnect External Font Domains</strong>.',
+                                        false,
+                                        1
+                                    );
+                                    $this->render_toggle_switch(
+                                        'uwb_early_hints_fonts',
+                                        'Include Preload Key Fonts',
+                                        'Tự động gửi header <code>rel=preload; as=font; crossorigin</code> cho danh sách font trong mục <strong>Preload Key Fonts</strong>.',
+                                        false,
+                                        1
+                                    );
+                                    $this->render_textarea_setting(
+                                        'uwb_early_hints_custom_urls',
+                                        'Additional Early Hints URLs (CSS / JS / Image / Font)',
+                                        "/wp-content/themes/your-theme/style.css\n/wp-content/uploads/hero-banner.webp",
+                                        'Mỗi dòng 1 URL tài nguyên quan trọng (hỗ trợ <code>.css</code>, <code>.js</code>, <code>.woff2</code>, <code>.webp</code>, <code>.avif</code>, <code>.png</code>, <code>.jpg</code>; tối đa 12 header). Có thể thêm hậu tố <code>|as=style</code> nếu URL không có đuôi chuẩn.'
+                                    );
+                                    ?>
+                                    <?php $this->render_module_banner_end(); ?>
+                                </div>
                             </div>
 
                             <!-- SUB-TAB 4: Media Settings & Excludes -->

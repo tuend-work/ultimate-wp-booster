@@ -543,6 +543,14 @@ function uwb_advanced_cache_run() {
                 header( 'Content-Type: text/xml; charset=UTF-8' );
             } else {
                 header( 'Content-Type: text/html; charset=UTF-8' );
+                if ( ! $is_serving_404 && ! empty( $config['early_hints_enabled'] ) && ! empty( $config['early_hints_links'] ) && is_array( $config['early_hints_links'] ) ) {
+                    foreach ( $config['early_hints_links'] as $eh_link ) {
+                        header( $eh_link, false );
+                    }
+                    if ( function_exists( 'headers_send' ) ) {
+                        @headers_send( 103 );
+                    }
+                }
             }
 
             if ( $supports_gzip && file_exists( $gzip_file ) && filesize( $gzip_file ) > 0 ) {

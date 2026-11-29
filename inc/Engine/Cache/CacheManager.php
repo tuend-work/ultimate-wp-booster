@@ -393,6 +393,8 @@ class CacheManager {
             'debug_mode'                  => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_debug_mode', 0 ) ),
             'preconnect_domains'          => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preconnect_domains', '' ),
             'preload_fonts'               => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_fonts', '' ),
+            'early_hints_enabled'         => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_early_hints_enabled', 0 ) ),
+            'early_hints_links'           => \Ultimate_WP_Booster\Engine\Optimization\EarlyHints::build_link_headers(),
             'delay_js'                    => intval( \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_delay_js', 0 ) ),
             'delay_js_exclusions'         => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_delay_js_exclusions', "jquery.js\njquery.min.js\njquery-migrate\nflatsomeVars\nwp-i18n\nwp-hooks\nwp-polyfill\nnoscript\nuwb-lazy" ),
             'preload_secret_key'          => \Ultimate_WP_Booster\Engine\Options\Options::get( 'uwb_preload_secret_key', '' ),

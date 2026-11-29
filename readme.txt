@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.40
+Stable tag: 5.4.41
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.41 =
+* Feat: Add HTTP 103 Early Hints support (`EarlyHints` engine) emitting `Link:` preload/preconnect headers (and `headers_send(103)` when supported) for both dynamic PHP responses and static cache hits in `advanced-cache.php`, configurable under Page Optimization -> HTML.
 
 = 5.4.40 =
 * UI: Unify `.uwb-form-group` styling and full width (`max-width: 100%`, `box-sizing: border-box`) across `select`, `input[type="password"]`, `input[type="url"]`, `input[type="text"]`, `input[type="number"]`, and `textarea` to fix inconsistent field widths in Admin UI.
