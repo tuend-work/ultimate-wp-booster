@@ -664,6 +664,14 @@ function uwb_advanced_cache_shutdown() {
         return;
     }
 
+    $last_error      = function_exists( 'error_get_last' ) ? error_get_last() : null;
+    $fatal_types     = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR;
+    $has_fatal_error = is_array( $last_error ) && isset( $last_error['type'] ) && ( $last_error['type'] & $fatal_types );
+    if ( $has_fatal_error ) {
+        echo $html;
+        return;
+    }
+
     $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';
     $is_xml = ( stripos( $request_uri, 'sitemap' ) !== false || stripos( $request_uri, '.xml' ) !== false || ! empty( $GLOBALS['uwb_is_xml'] ) );
 
@@ -754,21 +762,41 @@ function uwb_advanced_cache_shutdown() {
         }
     }
 
-    $is_special_page = is_admin() || is_search() || is_feed() || is_trackback() || is_robots();
-    if ( $is_special_page || ( is_404() && ! $cache_404 ) ) {
+    $is_wp_bootstrapped = function_exists( 'is_search' ) && function_exists( 'is_admin' );
+    $has_wp_query       = ! empty( $GLOBALS['wp_query'] ) && is_object( $GLOBALS['wp_query'] );
+
+    if ( ! $is_wp_bootstrapped ) {
+        $should_cache = false;
+        if ( empty( $shutdown_bypass_reason ) ) {
+            $shutdown_bypass_reason = 'WordPress core not fully loaded (early exit / SHORTINIT / maintenance / DB error)';
+        }
+        if ( $debug ) {
+            uwb_advanced_cache_log( 'UWB: Caching bypassed: WordPress core query functions not loaded before shutdown.' );
+        }
+    }
+
+    $is_admin_req     = function_exists( 'is_admin' ) && is_admin();
+    $is_search_req    = $has_wp_query && function_exists( 'is_search' ) && is_search();
+    $is_feed_req      = $has_wp_query && function_exists( 'is_feed' ) && is_feed();
+    $is_trackback_req = $has_wp_query && function_exists( 'is_trackback' ) && is_trackback();
+    $is_robots_req    = $has_wp_query && function_exists( 'is_robots' ) && is_robots();
+    $is_404_req       = $has_wp_query && function_exists( 'is_404' ) && is_404();
+
+    $is_special_page = $is_admin_req || $is_search_req || $is_feed_req || $is_trackback_req || $is_robots_req;
+    if ( $is_special_page || ( $is_404_req && ! $cache_404 ) ) {
         $should_cache = false;
         if ( empty( $shutdown_bypass_reason ) ) {
             $special = array();
-            if ( is_admin() ) $special[] = 'is_admin';
-            if ( is_search() ) $special[] = 'is_search';
-            if ( is_feed() ) $special[] = 'is_feed';
-            if ( is_trackback() ) $special[] = 'is_trackback';
-            if ( is_robots() ) $special[] = 'is_robots';
-            if ( is_404() ) $special[] = 'is_404';
+            if ( $is_admin_req ) $special[] = 'is_admin';
+            if ( $is_search_req ) $special[] = 'is_search';
+            if ( $is_feed_req ) $special[] = 'is_feed';
+            if ( $is_trackback_req ) $special[] = 'is_trackback';
+            if ( $is_robots_req ) $special[] = 'is_robots';
+            if ( $is_404_req ) $special[] = 'is_404';
             $shutdown_bypass_reason = 'Special page: ' . implode( ', ', $special );
         }
         if ( $debug ) {
-            uwb_advanced_cache_log( "UWB: Caching bypassed: Special page matched: is_admin=" . (is_admin()?'yes':'no') . ", is_search=" . (is_search()?'yes':'no') . ", is_feed=" . (is_feed()?'yes':'no') . ", is_trackback=" . (is_trackback()?'yes':'no') . ", is_robots=" . (is_robots()?'yes':'no') . ", is_404=" . (is_404()?'yes':'no') );
+            uwb_advanced_cache_log( "UWB: Caching bypassed: Special page matched: is_admin=" . ( $is_admin_req ? 'yes' : 'no' ) . ", is_search=" . ( $is_search_req ? 'yes' : 'no' ) . ", is_feed=" . ( $is_feed_req ? 'yes' : 'no' ) . ", is_trackback=" . ( $is_trackback_req ? 'yes' : 'no' ) . ", is_robots=" . ( $is_robots_req ? 'yes' : 'no' ) . ", is_404=" . ( $is_404_req ? 'yes' : 'no' ) );
         }
     }
 
@@ -783,13 +811,13 @@ function uwb_advanced_cache_shutdown() {
 
     $is_xml = ! empty( $GLOBALS['uwb_is_xml'] );
     $is_php = ! empty( $GLOBALS['uwb_is_php'] );
+    $logged_in_segment = isset( $GLOBALS['uwb_logged_in_segment'] ) ? $GLOBALS['uwb_logged_in_segment'] : '';
 
     if ( $is_xml ) {
         $lifespan = isset( $config['cache_xml_sitemaps_lifespan'] ) ? intval( $config['cache_xml_sitemaps_lifespan'] ) : $lifespan;
     } elseif ( $is_php ) {
         $lifespan = isset( $config['cache_php_lifespan'] ) ? intval( $config['cache_php_lifespan'] ) : $lifespan;
     } else {
-        $logged_in_segment = isset( $GLOBALS['uwb_logged_in_segment'] ) ? $GLOBALS['uwb_logged_in_segment'] : '';
         // Cache logged-in users for the configured duration (default 10 minutes / 600 seconds)
         if ( $logged_in_segment !== '' ) {
             $logged_in_lifespan = isset( $config['cache_logged_in_lifespan'] ) ? intval( $config['cache_logged_in_lifespan'] ) : 600;
@@ -852,7 +880,7 @@ function uwb_advanced_cache_shutdown() {
     }
     $oc_total = $oc_hits + $oc_misses;
     $oc_ratio = $oc_total > 0 ? round( ( $oc_hits / $oc_total ) * 100, 1 ) : 0;
-    $oc_status = wp_using_ext_object_cache() ? 'Active (Redis)' : 'Inactive';
+    $oc_status = ( function_exists( 'wp_using_ext_object_cache' ) && wp_using_ext_object_cache() ) ? 'Active (Redis)' : 'Inactive';
     $ua_str = isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : 'Unknown UA';
     $ua_clean = str_replace( '--', '- -', $ua_str );
     $oc_comment = " | Object Cache: {$oc_status} (Hits: {$oc_hits} | Misses: {$oc_misses} | Ratio: {$oc_ratio}%) | User Agent: {$ua_clean}";
@@ -868,9 +896,15 @@ function uwb_advanced_cache_shutdown() {
             }
         }
     }
-    if ( is_admin() || is_feed() || is_trackback() || is_robots() || $is_xml_response ) {
+    if ( ! $is_wp_bootstrapped || $is_admin_req || $is_feed_req || $is_trackback_req || $is_robots_req || $is_xml_response ) {
         $is_html = false;
     }
+
+    $server_software = isset( $_SERVER['SERVER_SOFTWARE'] ) ? $_SERVER['SERVER_SOFTWARE'] : '';
+    $is_litespeed    = ( defined( 'LITESPEED_SERVER' ) && LITESPEED_SERVER ) ||
+                       function_exists( 'litespeed_finish_request' ) ||
+                       ( ! empty( $server_software ) && ( stripos( $server_software, 'litespeed' ) !== false || stripos( $server_software, 'openlitespeed' ) !== false ) );
+    $is_litespeed_server_only = $is_litespeed && ( ! isset( $config['litespeed_server_only_cache'] ) || ! empty( $config['litespeed_server_only_cache'] ) );
 
     if ( $is_html ) {
         // Build timestamp with UTC offset notation
@@ -965,12 +999,6 @@ function uwb_advanced_cache_shutdown() {
                 $html = \Ultimate_WP_Booster\Engine\Optimization\Optimizer::process( $html, $config );
             }
         }
-
-        $server_software = isset( $_SERVER['SERVER_SOFTWARE'] ) ? $_SERVER['SERVER_SOFTWARE'] : '';
-        $is_litespeed    = ( defined( 'LITESPEED_SERVER' ) && LITESPEED_SERVER ) ||
-                           function_exists( 'litespeed_finish_request' ) ||
-                           ( ! empty( $server_software ) && ( stripos( $server_software, 'litespeed' ) !== false || stripos( $server_software, 'openlitespeed' ) !== false ) );
-        $is_litespeed_server_only = $is_litespeed && ( ! isset( $config['litespeed_server_only_cache'] ) || ! empty( $config['litespeed_server_only_cache'] ) );
 
         if ( $should_cache ) {
             if ( $is_litespeed_server_only ) {

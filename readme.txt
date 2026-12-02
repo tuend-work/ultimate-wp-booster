@@ -4,7 +4,7 @@ Tags: cache, speed, optimization, database, cdn, preload, static cache, page cac
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag: 5.4.41
+Stable tag: 5.4.42
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ Ultimate WP Booster is a comprehensive WordPress performance plugin designed to 
 3. Configure the settings under the 'WP Booster' menu in your WordPress dashboard.
 
 == Changelog ==
+
+= 5.4.42 =
+* Fix: Guard WordPress core conditional/query functions (`is_search()`, `is_admin()`, `is_feed()`, `is_trackback()`, `is_robots()`, `is_404()`, `wp_using_ext_object_cache()`) and fatal error shutdowns in `advanced-cache.php` (`uwb_advanced_cache_shutdown()`) to prevent fatal errors when WordPress exits early before `wp-includes/query.php` is loaded, and initialize `$logged_in_segment` and `$is_litespeed_server_only` across all branches.
 
 = 5.4.41 =
 * Feat: Add HTTP 103 Early Hints support (`EarlyHints` engine) emitting `Link:` preload/preconnect headers (and `headers_send(103)` when supported) for both dynamic PHP responses and static cache hits in `advanced-cache.php`, configurable under Page Optimization -> HTML.
